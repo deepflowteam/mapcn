@@ -8,7 +8,7 @@ This fork of [AnmolSaini16/mapcn](https://github.com/AnmolSaini16/mapcn) (MIT) a
 npx shadcn-svelte@latest add https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json
 ```
 
-This installs the components into `$lib/components/ui/map/`, adds `maplibre-gl` and `@lucide/svelte`, and adds the MapLibre popup and attribution styles to your global CSS.
+Requires Svelte 5.29 or later (the components use `{@attach}`). This installs the components into `$lib/components/ui/map/`, adds `maplibre-gl` and `@lucide/svelte`, and adds the MapLibre popup and attribution styles to your global CSS.
 
 ```svelte
 <script lang="ts">
@@ -59,7 +59,7 @@ The registry is generated into `svelte/static/r/` and served straight from this 
 | `className` | `class` |
 | `children` | `children` snippet (`<MapMarker>…</MapMarker>` works the same) |
 | `ref` on `<Map>` (the MapLibre instance) | `bind:map` |
-| `viewport` + `onViewportChange` (controlled) | `bind:viewport`. A plain `viewport` sets the initial view and jumps the map when it changes. `onViewportChange` is still available. |
+| `viewport` + `onViewportChange` (controlled) | `bind:viewport`. A plain `viewport` sets the initial view and jumps the map whenever it is assigned again, even to an equal value after the user panned. To only observe the viewport, use `onViewportChange` or `bind:viewport`. |
 | `useMap()` hook | `useMap()` returns a context object whose `map`, `mapLib`, `isLoaded` and `resolvedTheme` are reactive getters: read them inside `$derived` or `$effect`. |
 | Error boundary around `<Map>` | Wrap it in `<svelte:boundary>`: load and WebGL errors are thrown from an effect. |
 | Theme detection (`next-themes`) | Reads a `dark`/`light` class, `data-theme`, or (Svelte only) the inline `color-scheme` on `<html>`, then the system preference. mode-watcher adds no `light` class, only `color-scheme`. |

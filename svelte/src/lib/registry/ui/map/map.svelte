@@ -67,7 +67,8 @@
 		viewport = $bindable(),
 		onViewportChange,
 		loading = false,
-		map: mapProp = $bindable(null),
+		// No fallback: `bind:map` to an `undefined` variable must not throw.
+		map: mapProp = $bindable(),
 		...props
 	}: MapProps = $props();
 
@@ -177,7 +178,9 @@
 	// Sync the viewport prop to the map
 	$effect(() => {
 		if (!mapInstance || !viewport) return;
-		const { center, zoom, bearing, pitch } = viewport;
+		// Read every field (including the center's elements) before the early
+		// return, so in-place changes like `viewport.center[0] = x` stay tracked.
+		const { center, zoom, bearing, pitch } = $state.snapshot(viewport);
 		if (mapInstance.isMoving()) return;
 
 		const current = getViewport(mapInstance);
