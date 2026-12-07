@@ -1,0 +1,38 @@
+name: Svelte port
+
+# Checks the Svelte port (fork only): types, formatting, and that the committed
+# shadcn-svelte registry in `svelte/static/r/` matches the sources.
+
+on:
+  push:
+    branches: [main]
+    paths: ["svelte/**", ".github/workflows/svelte-ci.yml"]
+  pull_request:
+    paths: ["svelte/**", ".github/workflows/svelte-ci.yml"]
+
+jobs:
+  check:
+    if: github.repository == 'deepflowteam/mapcn'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: svelte
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: svelte/package-lock.json
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - name: Registry is up to date
+        run: |
+          npm run registry:build
+          git diff --exit-code -- registry.json static/r || {
+            echo "::error::The committed registry is out of date. Run 'npm run registry:build' in svelte/ and commit the result."
+            exit 1
+          }

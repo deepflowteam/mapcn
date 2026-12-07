@@ -1,0 +1,147 @@
+name: Upstream sync
+
+# Keeps this fork's Svelte port in step with AnmolSaini16/mapcn. Every day it
+# fetches upstream `main`. When there are new commits it pushes them to the
+# `upstream-main` branch and opens (or updates) a pull request into `main`
+# whose body lists the upstream commits, the React code that changed with its
+# Svelte counterpart to mirror, and whether the merged result still passes the
+# Svelte checks and registry build.
+
+on:
+  schedule:
+    # 06:00 KST
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+
+env:
+  UPSTREAM: https://github.com/AnmolSaini16/mapcn.git
+  # The branch to sync: `main` on schedule, or the branch a manual run starts
+  # from (handy for trying the workflow on a scratch branch).
+  BASE: ${{ github.ref_name }}
+  SYNC_BRANCH: ${{ github.ref_name == 'main' && 'upstream-main' || format('upstream-main-{0}', github.ref_name) }}
+
+jobs:
+  sync:
+    # Only in the fork, never upstream.
+    if: github.repository == 'deepflowteam/mapcn'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Fetch upstream
+        id: fetch
+        run: |
+          git remote add upstream "$UPSTREAM"
+          git fetch --no-tags upstream main
+          behind=$(git rev-list --count HEAD..upstream/main)
+          echo "behind=$behind" >> "$GITHUB_OUTPUT"
+          echo "Upstream main is $behind commit(s) ahead of $BASE."
+
+      - name: Push upstream main to the sync branch
+        if: steps.fetch.outputs.behind != '0'
+        run: git push --force origin "upstream/main:refs/heads/$SYNC_BRANCH"
+
+      - name: Try the merge
+        id: merge
+        if: steps.fetch.outputs.behind != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node svelte/scripts/upstream-report.ts HEAD upstream/main > "$RUNNER_TEMP/report.md"
+          if git merge --no-ff --no-commit upstream/main; then
+            echo "clean=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "clean=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "conflicts<<EOF"
+              git diff --name-only --diff-filter=U
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+            git merge --abort
+          fi
+
+      - name: Check the merged tree
+        id: checks
+        if: steps.merge.outputs.clean == 'true'
+        run: |
+          run() {
+            if (cd svelte && "$@") > "$RUNNER_TEMP/out.log" 2>&1; then
+              echo "- ✅ \`$*\`"
+            else
+              echo "- ❌ \`$*\`"
+              echo ""
+              echo '  <details><summary>output</summary>'
+              echo ""
+              echo '  ```'
+              tail -40 "$RUNNER_TEMP/out.log" | sed 's/^/  /'
+              echo '  ```'
+              echo '  </details>'
+            fi
+          }
+          {
+            run npm ci
+            run npm run check
+            run npm run registry:build
+          } > "$RUNNER_TEMP/checks.md"
+          cat "$RUNNER_TEMP/checks.md" >> "$GITHUB_STEP_SUMMARY"
+          # The registry build rewrites committed files; the PR only reports.
+          git reset --hard -q
+          git clean -fdq -e svelte/node_modules
+
+      - name: Open or update the pull request
+        if: steps.fetch.outputs.behind != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEHIND: ${{ steps.fetch.outputs.behind }}
+          CLEAN: ${{ steps.merge.outputs.clean }}
+          CONFLICTS: ${{ steps.merge.outputs.conflicts }}
+        run: |
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "Merges $BEHIND new commit(s) from [AnmolSaini16/mapcn](https://github.com/AnmolSaini16/mapcn) into \`$BASE\`."
+            echo ""
+            echo "## Merge"
+            echo ""
+            if [ "$CLEAN" = "true" ]; then
+              echo "Merges cleanly. Checks on the merged tree:"
+              echo ""
+              cat "$RUNNER_TEMP/checks.md"
+            else
+              echo "Conflicts in:"
+              echo ""
+              echo "$CONFLICTS" | sed 's/^/- `/; s/$/`/'
+              echo ""
+              echo "Resolve them locally: \`git fetch origin && git checkout $BASE && git merge origin/$SYNC_BRANCH\`."
+            fi
+            echo ""
+            cat "$RUNNER_TEMP/report.md"
+            echo ""
+            echo "See \`SVELTE.md\` for how to mirror upstream changes in the Svelte port."
+          } > "$body"
+          # GitHub caps PR bodies at 65536 characters.
+          if [ "$(wc -c < "$body")" -gt 60000 ]; then
+            head -c 60000 "$body" > "$body.cut"
+            printf '\n\n… (cut; run `node svelte/scripts/upstream-report.ts %s origin/%s` for the full list)\n' "$BASE" "$SYNC_BRANCH" >> "$body.cut"
+            mv "$body.cut" "$body"
+          fi
+          title="Sync upstream AnmolSaini16/mapcn ($BEHIND commits)"
+          # Always name this repository: in a fork, gh otherwise targets the parent.
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base "$BASE" --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --head "$SYNC_BRANCH" --base "$BASE" --title "$title" --body-file "$body"
+          fi

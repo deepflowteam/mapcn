@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Svelte port (fork only), checked by its own toolchain:
+    "svelte/**",
   ]),
 ]);
 
