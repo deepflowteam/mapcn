@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toggleMode } from "mode-watcher";
 	import {
 		Map,
 		MapControls,
@@ -8,6 +9,7 @@
 		MarkerLabel,
 		MarkerPopup,
 		MarkerTooltip,
+		type MapRef,
 		type MapViewport,
 	} from "$lib/registry/ui/map/index.js";
 
@@ -19,20 +21,17 @@
 
 	let viewport = $state<Partial<MapViewport>>({ center: [126.978, 37.566], zoom: 12 });
 	let showPopup = $state(true);
-	let dark = $state(false);
+	let map = $state<MapRef | null>(null);
+
+	// For browser tests.
+	$effect(() => {
+		(window as unknown as { __map?: MapRef | null }).__map = map;
+	});
 </script>
 
 <div class="flex h-dvh flex-col gap-3 p-4">
 	<div class="flex items-center gap-3 text-sm">
-		<button
-			class="rounded-md border px-3 py-1"
-			onclick={() => {
-				dark = !dark;
-				document.documentElement.classList.toggle("dark", dark);
-			}}
-		>
-			Toggle theme
-		</button>
+		<button class="rounded-md border px-3 py-1" onclick={toggleMode}> Toggle theme </button>
 		<button
 			class="rounded-md border px-3 py-1"
 			onclick={() => (viewport = { center: [129.0756, 35.1796], zoom: 11 })}
@@ -47,7 +46,7 @@
 		</span>
 	</div>
 	<div class="flex-1 overflow-hidden rounded-lg border">
-		<Map bind:viewport>
+		<Map bind:viewport bind:map>
 			<MapControls showCompass showLocate showFullscreen />
 			{#each places as place (place.id)}
 				<MapMarker longitude={place.lng} latitude={place.lat}>

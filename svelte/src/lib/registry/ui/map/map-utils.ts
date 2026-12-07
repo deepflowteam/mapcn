@@ -83,7 +83,8 @@ export function mergeHoverPaint<T extends Record<string, unknown>>(
 export type Theme = "light" | "dark";
 
 // Check the document for an explicit theme (works with mode-watcher, etc.).
-// Covers both a `dark`/`light` class and a `data-theme` attribute.
+// Covers a `dark`/`light` class, a `data-theme` attribute and an inline
+// `color-scheme`.
 export function getDocumentTheme(): Theme | null {
 	if (typeof document === "undefined") return null;
 	const root = document.documentElement;
@@ -91,6 +92,10 @@ export function getDocumentTheme(): Theme | null {
 	if (root.classList.contains("light")) return "light";
 	const dataTheme = root.dataset.theme;
 	if (dataTheme === "dark" || dataTheme === "light") return dataTheme;
+	// Svelte port: mode-watcher, shadcn-svelte's theme switcher, adds `dark` but
+	// no `light` class by default. It always sets `color-scheme`, though.
+	const colorScheme = root.style.colorScheme;
+	if (colorScheme === "dark" || colorScheme === "light") return colorScheme;
 	return null;
 }
 

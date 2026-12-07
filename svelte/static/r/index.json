@@ -13,5 +13,163 @@
 		],
 		"registryDependencies": [],
 		"relativeUrl": "map.json"
+	},
+	{
+		"name": "analytics-map",
+		"title": "Analytics Map",
+		"type": "registry:block",
+		"description": "Real-time analytics overview with a world map, breakdown cards, and device stats.",
+		"dependencies": [
+			"layerchart",
+			"d3-shape",
+			"@lucide/svelte"
+		],
+		"devDependencies": [
+			"@types/d3-shape"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+			"card",
+			"chart"
+		],
+		"meta": {
+			"iframeHeight": "940px"
+		},
+		"relativeUrl": "analytics-map.json"
+	},
+	{
+		"name": "choropleth",
+		"title": "Choropleth",
+		"type": "registry:block",
+		"description": "World choropleth map shading countries by a metric, with a hover tooltip and legend.",
+		"dependencies": [
+			"mode-watcher"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
+		],
+		"meta": {
+			"iframeHeight": "720px"
+		},
+		"relativeUrl": "choropleth.json"
+	},
+	{
+		"name": "analytics-card",
+		"title": "Analytics Card",
+		"type": "registry:block",
+		"description": "Compact analytics card with a headline metric over a world map.",
+		"dependencies": [
+			"@lucide/svelte"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+			"card",
+			"badge"
+		],
+		"meta": {
+			"iframeHeight": "600px"
+		},
+		"relativeUrl": "analytics-card.json"
+	},
+	{
+		"name": "delivery-tracker",
+		"title": "Delivery Tracker",
+		"type": "registry:block",
+		"description": "Live order tracking with route progress, courier position, and order details.",
+		"dependencies": [
+			"@lucide/svelte",
+			"mode-watcher"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+			"card",
+			"badge",
+			"button"
+		],
+		"meta": {
+			"iframeHeight": "720px"
+		},
+		"relativeUrl": "delivery-tracker.json"
+	},
+	{
+		"name": "uptime-monitor",
+		"title": "Uptime Monitor",
+		"type": "registry:block",
+		"description": "Status-page style map of edge network locations with live health, latency, and uptime.",
+		"dependencies": [],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
+		],
+		"meta": {
+			"iframeHeight": "720px"
+		},
+		"relativeUrl": "uptime-monitor.json"
+	},
+	{
+		"name": "heatmap",
+		"title": "Heatmap",
+		"type": "registry:block",
+		"description": "Globe-projected heatmap visualizing earthquake density with zoom-dependent styling.",
+		"dependencies": [],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
+		],
+		"meta": {
+			"iframeHeight": "800px"
+		},
+		"relativeUrl": "heatmap.json"
+	},
+	{
+		"name": "community-globe",
+		"title": "Community Globe",
+		"type": "registry:block",
+		"description": "Globe of community members with avatar markers, a member list, local time, and an awake filter.",
+		"dependencies": [
+			"@lucide/svelte"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+			"tabs"
+		],
+		"meta": {
+			"iframeHeight": "800px"
+		},
+		"relativeUrl": "community-globe.json"
+	},
+	{
+		"name": "logistics-network",
+		"title": "Logistics Network",
+		"type": "registry:block",
+		"description": "Domestic logistics map with a sidebar of stats.",
+		"dependencies": [
+			"@lucide/svelte"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+			"sidebar",
+			"separator"
+		],
+		"meta": {
+			"iframeHeight": "800px"
+		},
+		"relativeUrl": "logistics-network.json"
+	},
+	{
+		"name": "store-locator",
+		"title": "Store Locator",
+		"type": "registry:block",
+		"description": "Searchable store list synced with map markers.",
+		"dependencies": [
+			"@lucide/svelte"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+			"input",
+			"sidebar"
+		],
+		"meta": {
+			"iframeHeight": "800px"
+		},
+		"relativeUrl": "store-locator.json"
 	}
 ]

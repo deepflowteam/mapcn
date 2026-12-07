@@ -11,8 +11,8 @@ export function useResolvedTheme(getThemeProp: () => Theme | undefined) {
 	$effect(() => {
 		if (getThemeProp()) return; // Skip detection if theme is provided via prop
 
-		// Watch for document theme changes (e.g., mode-watcher toggling the class
-		// or the data-theme attribute).
+		// Watch for document theme changes (e.g., mode-watcher toggling the class,
+		// the data-theme attribute or color-scheme).
 		const observer = new MutationObserver(() => {
 			const docTheme = getDocumentTheme();
 			if (docTheme) {
@@ -21,7 +21,7 @@ export function useResolvedTheme(getThemeProp: () => Theme | undefined) {
 		});
 		observer.observe(document.documentElement, {
 			attributes: true,
-			attributeFilter: ["class", "data-theme"],
+			attributeFilter: ["class", "data-theme", "style"],
 		});
 
 		// Also watch for system preference changes

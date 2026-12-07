@@ -43,6 +43,11 @@ const DECLARATION_FILES: Record<string, string> = {
 	useMapRoute: "route-context.ts",
 };
 
+// Upstream files outside map.tsx and the blocks folder that the port mirrors.
+const OTHER_FILES: Record<string, string> = {
+	"src/lib/use-world-data.ts": "svelte/src/lib/registry/lib/use-world-data.svelte.ts",
+};
+
 function git(...args: string[]) {
 	return execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 }
@@ -160,9 +165,11 @@ for (const { status, path } of changed) {
 		if (status === "D") mirror.push(`- \`${path}\` was deleted → remove \`${target}\``);
 		else if (existsSync(target)) mirror.push(`- \`${path}\` → \`${target}\``);
 		else missing.push(`- \`${path}\` → expected \`${target}\``);
+	} else if (path in OTHER_FILES) {
+		mirror.push(`- \`${path}\` → \`${OTHER_FILES[path]}\``);
 	} else if (path === "registry.json") {
 		shared.push(
-			"- `registry.json` → mirror item changes (dependencies, css, new items) in `svelte/registry.json`"
+			"- `registry.json` → block items are derived from it by `svelte/scripts/build-registry.ts` (extend `DEPENDENCY_MAP` / `LIB_FILE_MAP` there for new React dependencies or lib files); mirror changes to the `map` item (dependencies, css) in `svelte/registry.json`"
 		);
 	} else if (path === "src/styles/globals.css") {
 		shared.push(

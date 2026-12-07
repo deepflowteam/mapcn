@@ -1,0 +1,33 @@
+{
+	"$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+	"name": "analytics-card",
+	"title": "Analytics Card",
+	"type": "registry:block",
+	"description": "Compact analytics card with a headline metric over a world map.",
+	"dependencies": [
+		"@lucide/svelte"
+	],
+	"devDependencies": [
+		"@lucide/svelte@^1.88.0"
+	],
+	"registryDependencies": [
+		"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+		"card",
+		"badge"
+	],
+	"meta": {
+		"iframeHeight": "600px"
+	},
+	"files": [
+		{
+			"content": "export interface VisitorLocation {\n\tcity: string;\n\tlng: number;\n\tlat: number;\n\tvisitors: number;\n}\n\nexport const totalVisitors = \"418.2K\";\nexport const visitorGrowth = \"+12%\";\n\nexport const visitorLocations: VisitorLocation[] = [\n\t{ city: \"San Francisco\", lng: -122.4194, lat: 37.7749, visitors: 62 },\n\t{ city: \"New York\", lng: -74.006, lat: 40.7128, visitors: 58 },\n\t{ city: \"Mexico City\", lng: -99.1332, lat: 19.4326, visitors: 22 },\n\t{ city: \"Sao Paulo\", lng: -46.6333, lat: -23.5505, visitors: 30 },\n\t{ city: \"London\", lng: -0.1276, lat: 51.5074, visitors: 48 },\n\t{ city: \"Berlin\", lng: 13.405, lat: 52.52, visitors: 28 },\n\t{ city: \"Madrid\", lng: -3.7038, lat: 40.4168, visitors: 18 },\n\t{ city: \"Lagos\", lng: 3.3792, lat: 6.5244, visitors: 16 },\n\t{ city: \"Dubai\", lng: 55.2708, lat: 25.2048, visitors: 24 },\n\t{ city: \"Mumbai\", lng: 72.8777, lat: 19.076, visitors: 40 },\n\t{ city: \"Singapore\", lng: 103.8198, lat: 1.3521, visitors: 21 },\n\t{ city: \"Tokyo\", lng: 139.6917, lat: 35.6895, visitors: 38 },\n\t{ city: \"Seoul\", lng: 126.978, lat: 37.5665, visitors: 26 },\n\t{ city: \"Sydney\", lng: 151.2093, lat: -33.8688, visitors: 17 },\n];\n",
+			"type": "registry:page",
+			"target": "analytics-card/data.ts"
+		},
+		{
+			"content": "<script lang=\"ts\">\n\timport TrendingUpIcon from \"@lucide/svelte/icons/trending-up\";\n\n\timport { Badge } from \"$UI$/badge/index.js\";\n\timport * as Card from \"$UI$/card/index.js\";\n\timport { Map, MapGeoJSON, MapMarker, MarkerContent } from \"$UI$/map/index.js\";\n\timport { totalVisitors, visitorGrowth, visitorLocations } from \"./data.js\";\n\n\t// Country borders from a public CDN, or swap in your own GeoJSON.\n\tconst WORLD_GEOJSON =\n\t\t\"https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_admin_0_countries.geojson\";\n\n\tfunction bubbleSize(visitors: number) {\n\t\treturn Math.round(10 + Math.sqrt(visitors) * 2.2);\n\t}\n</script>\n\n<div class=\"flex min-h-screen items-center justify-center p-8\">\n\t<Card.Root class=\"relative aspect-16/10 w-full max-w-md overflow-hidden py-0\">\n\t\t<div class=\"absolute inset-0\">\n\t\t\t<Map\n\t\t\t\tcenter={[1, 30]}\n\t\t\t\tscrollZoom={false}\n\t\t\t\tdragRotate={false}\n\t\t\t\tdragPan={false}\n\t\t\t\tdoubleClickZoom={false}\n\t\t\t\tpitchWithRotate={false}\n\t\t\t\tclass=\"[&_.maplibregl-canvas]:cursor-default! [&_.maplibregl-canvas-container]:cursor-default!\"\n\t\t\t\tblank\n\t\t\t>\n\t\t\t\t<MapGeoJSON data={WORLD_GEOJSON} linePaint={false} />\n\t\t\t\t{#each visitorLocations as location (location.city)}\n\t\t\t\t\t{@const size = bubbleSize(location.visitors)}\n\t\t\t\t\t<MapMarker longitude={location.lng} latitude={location.lat}>\n\t\t\t\t\t\t<MarkerContent class=\"cursor-default\">\n\t\t\t\t\t\t\t<span\n\t\t\t\t\t\t\t\tclass=\"block rounded-full bg-chart-2/80\"\n\t\t\t\t\t\t\t\tstyle:width=\"{size}px\"\n\t\t\t\t\t\t\t\tstyle:height=\"{size}px\"\n\t\t\t\t\t\t\t></span>\n\t\t\t\t\t\t</MarkerContent>\n\t\t\t\t\t</MapMarker>\n\t\t\t\t{/each}\n\t\t\t</Map>\n\t\t</div>\n\n\t\t<Card.Header\n\t\t\tclass=\"relative z-10 gap-1 rounded-t-[inherit] bg-linear-to-b from-card via-card/85 to-card/0 mask-[linear-gradient(to_bottom,black_calc(100%_-_2.5rem),transparent)] pt-4 pb-10 backdrop-blur-[2px]\"\n\t\t>\n\t\t\t<Card.Description>Visitors</Card.Description>\n\t\t\t<Card.Title class=\"text-lg tabular-nums\">\n\t\t\t\t{totalVisitors}\n\t\t\t</Card.Title>\n\n\t\t\t<Card.Action>\n\t\t\t\t<Badge variant=\"outline\">\n\t\t\t\t\t<TrendingUpIcon />\n\t\t\t\t\t{visitorGrowth} growth\n\t\t\t\t</Badge>\n\t\t\t</Card.Action>\n\t\t</Card.Header>\n\t</Card.Root>\n</div>\n",
+			"type": "registry:page",
+			"target": "analytics-card/+page.svelte"
+		}
+	]
+}

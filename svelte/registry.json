@@ -144,6 +144,362 @@
 					}
 				}
 			}
+		},
+		{
+			"name": "analytics-map",
+			"type": "registry:block",
+			"title": "Analytics Map",
+			"description": "Real-time analytics overview with a world map, breakdown cards, and device stats.",
+			"dependencies": [
+				"layerchart",
+				"d3-shape",
+				"@lucide/svelte"
+			],
+			"devDependencies": [
+				"@types/d3-shape"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+				"card",
+				"chart"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/analytics-map/components/breakdown-card.svelte",
+					"type": "registry:page",
+					"target": "analytics/components/breakdown-card.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/analytics-map/components/overview-card.svelte",
+					"type": "registry:page",
+					"target": "analytics/components/overview-card.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/analytics-map/data.ts",
+					"type": "registry:page",
+					"target": "analytics/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/analytics-map/page.svelte",
+					"type": "registry:page",
+					"target": "analytics/+page.svelte"
+				}
+			],
+			"categories": [
+				"analytics",
+				"dashboard"
+			],
+			"meta": {
+				"iframeHeight": "940px"
+			}
+		},
+		{
+			"name": "choropleth",
+			"type": "registry:block",
+			"title": "Choropleth",
+			"description": "World choropleth map shading countries by a metric, with a hover tooltip and legend.",
+			"dependencies": [
+				"mode-watcher"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/choropleth/data.ts",
+					"type": "registry:page",
+					"target": "choropleth/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/choropleth/page.svelte",
+					"type": "registry:page",
+					"target": "choropleth/+page.svelte"
+				},
+				{
+					"path": "src/lib/registry/lib/use-world-data.svelte.ts",
+					"type": "registry:lib"
+				}
+			],
+			"categories": [
+				"visualization",
+				"choropleth"
+			],
+			"meta": {
+				"iframeHeight": "720px"
+			}
+		},
+		{
+			"name": "analytics-card",
+			"type": "registry:block",
+			"title": "Analytics Card",
+			"description": "Compact analytics card with a headline metric over a world map.",
+			"dependencies": [
+				"@lucide/svelte"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+				"card",
+				"badge"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/analytics-card/data.ts",
+					"type": "registry:page",
+					"target": "analytics-card/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/analytics-card/page.svelte",
+					"type": "registry:page",
+					"target": "analytics-card/+page.svelte"
+				}
+			],
+			"categories": [
+				"analytics",
+				"card"
+			],
+			"meta": {
+				"iframeHeight": "600px"
+			}
+		},
+		{
+			"name": "delivery-tracker",
+			"type": "registry:block",
+			"title": "Delivery Tracker",
+			"description": "Live order tracking with route progress, courier position, and order details.",
+			"dependencies": [
+				"@lucide/svelte",
+				"mode-watcher"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+				"card",
+				"badge",
+				"button"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/delivery-tracker/data.ts",
+					"type": "registry:page",
+					"target": "delivery/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/delivery-tracker/page.svelte",
+					"type": "registry:page",
+					"target": "delivery/+page.svelte"
+				}
+			],
+			"categories": [
+				"logistics",
+				"tracking",
+				"delivery"
+			],
+			"meta": {
+				"iframeHeight": "720px"
+			}
+		},
+		{
+			"name": "uptime-monitor",
+			"type": "registry:block",
+			"title": "Uptime Monitor",
+			"description": "Status-page style map of edge network locations with live health, latency, and uptime.",
+			"dependencies": [],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/uptime-monitor/components/edge-node-marker.svelte",
+					"type": "registry:page",
+					"target": "uptime-monitor/components/edge-node-marker.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/uptime-monitor/components/status-sidebar.svelte",
+					"type": "registry:page",
+					"target": "uptime-monitor/components/status-sidebar.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/uptime-monitor/data.ts",
+					"type": "registry:page",
+					"target": "uptime-monitor/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/uptime-monitor/page.svelte",
+					"type": "registry:page",
+					"target": "uptime-monitor/+page.svelte"
+				}
+			],
+			"categories": [
+				"analytics",
+				"monitoring",
+				"status"
+			],
+			"meta": {
+				"iframeHeight": "720px"
+			}
+		},
+		{
+			"name": "heatmap",
+			"type": "registry:block",
+			"title": "Heatmap",
+			"description": "Globe-projected heatmap visualizing earthquake density with zoom-dependent styling.",
+			"dependencies": [],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/heatmap/components/globe-heatmap-layers.svelte",
+					"type": "registry:page",
+					"target": "heatmap/components/globe-heatmap-layers.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/heatmap/page.svelte",
+					"type": "registry:page",
+					"target": "heatmap/+page.svelte"
+				}
+			],
+			"categories": [
+				"visualization",
+				"heatmap"
+			],
+			"meta": {
+				"iframeHeight": "800px"
+			}
+		},
+		{
+			"name": "community-globe",
+			"type": "registry:block",
+			"title": "Community Globe",
+			"description": "Globe of community members with avatar markers, a member list, local time, and an awake filter.",
+			"dependencies": [
+				"@lucide/svelte"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+				"tabs"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/community-globe/components/member-avatar.svelte",
+					"type": "registry:page",
+					"target": "community-globe/components/member-avatar.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/community-globe/components/member-list.svelte",
+					"type": "registry:page",
+					"target": "community-globe/components/member-list.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/community-globe/components/member-marker.svelte",
+					"type": "registry:page",
+					"target": "community-globe/components/member-marker.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/community-globe/data.ts",
+					"type": "registry:page",
+					"target": "community-globe/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/community-globe/page.svelte",
+					"type": "registry:page",
+					"target": "community-globe/+page.svelte"
+				}
+			],
+			"categories": [
+				"location",
+				"community",
+				"globe"
+			],
+			"meta": {
+				"iframeHeight": "800px"
+			}
+		},
+		{
+			"name": "logistics-network",
+			"type": "registry:block",
+			"title": "Logistics Network",
+			"description": "Domestic logistics map with a sidebar of stats.",
+			"dependencies": [
+				"@lucide/svelte"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+				"sidebar",
+				"separator"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/logistics-network/components/filter-sidebar.svelte",
+					"type": "registry:page",
+					"target": "logistics/components/filter-sidebar.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/logistics-network/components/network-map.svelte",
+					"type": "registry:page",
+					"target": "logistics/components/network-map.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/logistics-network/data.ts",
+					"type": "registry:page",
+					"target": "logistics/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/logistics-network/page.svelte",
+					"type": "registry:page",
+					"target": "logistics/+page.svelte"
+				}
+			],
+			"categories": [
+				"logistics",
+				"network"
+			],
+			"meta": {
+				"iframeHeight": "800px"
+			}
+		},
+		{
+			"name": "store-locator",
+			"type": "registry:block",
+			"title": "Store Locator",
+			"description": "Searchable store list synced with map markers.",
+			"dependencies": [
+				"@lucide/svelte"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+				"input",
+				"sidebar"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/store-locator/components/locator-map.svelte",
+					"type": "registry:page",
+					"target": "store-locator/components/locator-map.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/store-locator/components/store-list.svelte",
+					"type": "registry:page",
+					"target": "store-locator/components/store-list.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/store-locator/data.ts",
+					"type": "registry:page",
+					"target": "store-locator/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/store-locator/page.svelte",
+					"type": "registry:page",
+					"target": "store-locator/+page.svelte"
+				}
+			],
+			"categories": [
+				"location",
+				"store-locator",
+				"locator"
+			],
+			"meta": {
+				"iframeHeight": "800px"
+			}
 		}
 	]
 }

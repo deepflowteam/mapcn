@@ -26,6 +26,14 @@ This installs the components into `$lib/components/ui/map/`, adds `maplibre-gl` 
 </div>
 ```
 
+Blocks install as SvelteKit routes, with the shadcn-svelte components they use and the map:
+
+```bash
+npx shadcn-svelte@latest add https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/delivery-tracker.json
+```
+
+Available blocks: `analytics-card`, `analytics-map`, `choropleth`, `community-globe`, `delivery-tracker`, `heatmap`, `logistics-network`, `store-locator`, `uptime-monitor`. Blocks that follow the theme use [mode-watcher](https://mode-watcher.svecosystem.com), as shadcn-svelte's dark mode guide sets it up (`<ModeWatcher />` in the root layout).
+
 The registry is generated into `svelte/static/r/` and served straight from this repository's `main` branch, so a push publishes it.
 
 ## What the fork adds
@@ -34,7 +42,11 @@ The registry is generated into `svelte/static/r/` and served straight from this 
 | --- | --- |
 | `svelte/` | SvelteKit project holding the port, a demo page and the registry build |
 | `svelte/src/lib/registry/ui/map/` | Port of `src/registry/map.tsx`, one file per component |
-| `svelte/registry.json`, `svelte/scripts/build-registry.ts` | Registry definition and build (`npm run registry:build` in `svelte/`) |
+| `svelte/src/lib/registry/blocks/` | Port of `src/registry/blocks/`, same layout (`page.tsx` → `page.svelte`) |
+| `svelte/src/lib/registry/lib/` | Port of the lib files blocks use (`use-world-data`) |
+| `svelte/src/lib/registry/ui/<name>/` | shadcn-svelte components the blocks use, installed here (`components.json`) so registry imports match the registry's default aliases |
+| `svelte/src/routes/` | Demo pages: `/` (core), `/dev/*` (routes, GeoJSON, arcs, clusters), `/blocks/<name>` |
+| `svelte/scripts/build-registry.ts` | Generates `svelte/registry.json` (map files from the folder; block items derived from upstream `registry.json`) and builds `svelte/static/r/` (`npm run registry:build` in `svelte/`) |
 | `svelte/scripts/upstream-report.ts` | Lists upstream changes and the Svelte files that mirror them |
 | `.github/workflows/upstream-sync.yml` | Daily upstream sync pull request |
 | `.github/workflows/svelte-ci.yml` | Type check, format check, and registry-up-to-date check for `svelte/` |
@@ -50,7 +62,9 @@ The registry is generated into `svelte/static/r/` and served straight from this 
 | `viewport` + `onViewportChange` (controlled) | `bind:viewport`. A plain `viewport` sets the initial view and jumps the map when it changes. `onViewportChange` is still available. |
 | `useMap()` hook | `useMap()` returns a context object whose `map`, `mapLib`, `isLoaded` and `resolvedTheme` are reactive getters: read them inside `$derived` or `$effect`. |
 | Error boundary around `<Map>` | Wrap it in `<svelte:boundary>`: load and WebGL errors are thrown from an effect. |
-| Theme detection (`next-themes`) | Reads a `dark`/`light` class or `data-theme` on `<html>` (works with mode-watcher), then the system preference. |
+| Theme detection (`next-themes`) | Reads a `dark`/`light` class, `data-theme`, or (Svelte only) the inline `color-scheme` on `<html>`, then the system preference. mode-watcher adds no `light` class, only `color-scheme`. |
+| `next-themes` in blocks | `mode.current` from mode-watcher |
+| `recharts` in blocks | layerchart, through shadcn-svelte's `chart` |
 
 Callback props keep their React names (`onClick`, `onHover`, `onDragEnd`, …) so upstream changes map 1:1.
 
@@ -66,9 +80,9 @@ To process one:
 
 1. Merge it, resolving conflicts if the workflow reported any. Upstream files should merge as-is; the only upstream files this fork edits are `tsconfig.json` and `eslint.config.mjs` (one line each).
 2. For each entry under **Mirror in the Svelte port**, apply the same change to its counterpart. **No Svelte counterpart found** means a new or renamed declaration: port it, or map it in `DECLARATION_FILES` in `svelte/scripts/upstream-report.ts`.
-3. Under **Shared registry, CSS and dependencies**, mirror item, CSS and dependency changes in `svelte/registry.json` and `svelte/src/routes/layout.css`.
+3. Under **Shared registry, CSS and dependencies**: block items follow upstream `registry.json` automatically; map new React dependencies or lib files in `svelte/scripts/build-registry.ts`, and mirror `map` item and CSS changes in `svelte/registry.json` and `svelte/src/routes/layout.css`. A new upstream block needs a port in `svelte/src/lib/registry/blocks/<name>/` and a demo route; until then the build warns and skips it.
 4. In `svelte/`: `npm run check`, then `npm run registry:build`, and commit `registry.json` and `static/r/`. CI fails when the committed registry is out of date.
-5. Check in a browser: `npm run dev` in `svelte/` (demo pages under `src/routes/`).
+5. Check in a browser: `npm run dev` in `svelte/` (`/`, `/dev/*`, `/blocks/<name>`), and compare blocks with `https://www.mapcn.dev/view/<name>`.
 
 Run the report locally at any time, from the repository root:
 
@@ -83,4 +97,5 @@ node svelte/scripts/upstream-report.ts main upstream/main
 - `useEffect` → `$effect`, `useMemo` → `$derived`. Instances React creates once with `useMemo(…, [])` are created at the top of the script inside `untrack`. Effects React runs only on `[isLoaded, map]` read other props through `untrack`.
 - Where React relies on stable identity (`useStableValue`), compare a `JSON.stringify` key in a `$derived`, so inline objects and arrays don't re-run effects.
 - Contexts (`context.ts`, `route-context.ts`) are objects with getters, so consumers stay reactive.
+- Blocks: keep each React file as a Svelte file at the same path. A helper component defined inside a React file becomes a snippet in the same Svelte file; when it needs `useMap()` it must be a child component of `<Map>`, so it moves to `components/` (the heatmap's `globe-heatmap-layers.svelte`). Import UI as `$lib/registry/ui/<name>/index.js` and map code as `$lib/registry/ui/map/index.js`: the CLI rewrites these to the user's aliases.
 - `createPortal` → the `portal` attachment (`portal.ts`), on an element wrapped in a Svelte-owned `<div hidden>`. Never attach it to a component's root node: see the comment in `portal.ts`.
