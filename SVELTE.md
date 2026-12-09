@@ -26,6 +26,19 @@ Requires Svelte 5.29 or later (the components use `{@attach}`). This installs th
 </div>
 ```
 
+### Into a folder of your choice, with updates
+
+`shadcn-svelte add` always puts the map in the `ui` alias folder. To keep it elsewhere (say `components/mapcn` of a workspace UI package) and update it later in one command, use the sync script, from the folder that holds `components.json`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/scripts/mapcn-sync.mjs -o scripts/mapcn.mjs
+node scripts/mapcn.mjs          # install, and again to update (or bun scripts/mapcn.mjs)
+```
+
+It writes the files to `<components alias>/mapcn/` (`--name` and `--dir` change that), replacing the folder each run and recording the commit in `.version`. It resolves the aliases of `components.json` (including a workspace package's `exports`), adds missing npm packages, and keeps the MapLibre popup and attribution styles between `mapcn:start` and `mapcn:end` comments in your stylesheet, scoped to `[data-slot="map"]` so other MapLibre maps keep their own popup styles. Pass a ref (`node scripts/mapcn.mjs <commit>`) to pin a version.
+
+### Blocks
+
 Blocks install as SvelteKit routes, with the shadcn-svelte components they use and the map:
 
 ```bash
@@ -47,6 +60,7 @@ The registry is generated into `svelte/static/r/` and served straight from this 
 | `svelte/src/lib/registry/ui/<name>/` | shadcn-svelte components the blocks use, installed here (`components.json`) so registry imports match the registry's default aliases |
 | `svelte/src/routes/` | Demo pages: `/` (core), `/dev/*` (routes, GeoJSON, arcs, clusters), `/blocks/<name>` |
 | `svelte/scripts/build-registry.ts` | Generates `svelte/registry.json` (map files from the folder; block items derived from upstream `registry.json`) and builds `svelte/static/r/` (`npm run registry:build` in `svelte/`) |
+| `svelte/scripts/mapcn-sync.mjs` | Installs or updates the map into any folder of a project (see Install) |
 | `svelte/scripts/upstream-report.ts` | Lists upstream changes and the Svelte files that mirror them |
 | `.github/workflows/upstream-sync.yml` | Daily upstream sync pull request |
 | `.github/workflows/svelte-ci.yml` | Type check, format check, and registry-up-to-date check for `svelte/` |
@@ -65,6 +79,8 @@ The registry is generated into `svelte/static/r/` and served straight from this 
 | Theme detection (`next-themes`) | Reads a `dark`/`light` class, `data-theme`, or (Svelte only) the inline `color-scheme` on `<html>`, then the system preference. mode-watcher adds no `light` class, only `color-scheme`. |
 | `next-themes` in blocks | `mode.current` from mode-watcher |
 | `recharts` in blocks | layerchart, through shadcn-svelte's `chart` |
+
+The `<Map>` container also carries `data-slot="map"`, which the sync script scopes its styles to.
 
 Callback props keep their React names (`onClick`, `onHover`, `onDragEnd`, …) so upstream changes map 1:1.
 

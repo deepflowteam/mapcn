@@ -249,7 +249,8 @@
 	});
 </script>
 
-<div bind:this={container} class={cn("relative h-full w-full", className)}>
+<!-- `data-slot` (Svelte only) lets scripts/mapcn-sync.mjs scope the MapLibre styles to these maps. -->
+<div bind:this={container} data-slot="map" class={cn("relative h-full w-full", className)}>
 	{#if !isLoaded || loading}
 		<div class="absolute inset-0 z-10 flex items-center justify-center bg-background/50">
 			<div class="flex gap-1">
