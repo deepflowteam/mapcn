@@ -16,7 +16,7 @@ export interface Sponsorship {
 export interface Sponsor {
   name: string;
   href: string;
-  /** Monochrome SVG in `public/sponsors/`. */
+  /** SVG in `public/sponsors/`. */
   logo: string;
   /** Optional dark-mode variant of `logo`. */
   logoDark?: string;
@@ -28,7 +28,7 @@ export interface SiteStat {
 }
 
 export const sponsorship: Sponsorship = {
-  price: 249,
+  price: 199,
   slots: 4,
   productId: "pdt_0NrCHKLSFIlwdqu4AKpL4",
   perks: [
@@ -51,7 +51,6 @@ export const pageviewsSinceLaunch = "1M+";
 export const siteStats: SiteStat[] = [
   { label: "Pageviews since launch", value: pageviewsSinceLaunch },
   { label: "Visitors since launch", value: "225K+" },
-  { label: "Monthly pageviews", value: "50K+" },
 ];
 
 export function sponsorHref(href: string) {

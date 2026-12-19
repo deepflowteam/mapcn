@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Children, Fragment, isValidElement } from "react";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -37,12 +36,12 @@ function DocsTitle({ title, description, action }: DocsTitleProps) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3">
-        <h1 className="text-foreground text-3xl font-semibold tracking-tight">
+        <h1 className="text-foreground text-3xl font-[550] tracking-[-0.03em] md:text-[2rem]/9">
           {title}
         </h1>
         {action}
       </div>
-      <p className="text-muted-foreground text-base leading-relaxed">
+      <p className="text-muted-foreground text-lg leading-relaxed">
         {description}
       </p>
     </div>
@@ -97,49 +96,56 @@ export function DocsLayout({
 
   return (
     <div className="flex min-w-0 flex-1">
-      <div className="mx-auto flex max-w-[52rem] min-w-0 flex-1 flex-col pt-10 pb-20 lg:px-12 lg:pt-12">
+      <div className="mx-auto flex max-w-[55rem] min-w-0 flex-1 flex-col pt-10 pb-20 lg:px-12 lg:pt-14">
         <DocsTitle title={title} description={description} action={action} />
-        <div className="mt-12 mb-12 space-y-14 [&>*:has(+[data-slot=docs-note])]:mb-6">
+        <div className="mt-12 mb-16 space-y-14 [&>*:has(+[data-slot=docs-note])]:mb-6">
           {children}
         </div>
         {(prev || next) && (
-          <div className="mt-auto flex items-center justify-between gap-4">
+          <div className="mt-auto flex justify-between gap-4 border-t pt-8">
             {prev ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-                className="-ml-3 h-auto py-2"
-              >
-                <Link href={prev.href}>
-                  <ChevronLeft /> {prev.title}
-                </Link>
-              </Button>
+              <Link href={prev.href} className="group flex flex-col gap-1">
+                <span className="text-muted-foreground group-hover:text-foreground pl-5.5 text-sm transition-colors">
+                  Previous
+                </span>
+                <span className="flex items-center gap-1.5 font-medium">
+                  <ChevronLeft className="size-4 shrink-0" />
+                  {prev.title}
+                </span>
+              </Link>
             ) : (
               <div />
             )}
             {next && (
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-                className="-mr-3 h-auto py-2"
+              <Link
+                href={next.href}
+                className="group flex flex-col items-end gap-1"
               >
-                <Link href={next.href}>
-                  {next.title} <ChevronRight />
-                </Link>
-              </Button>
+                <span className="text-muted-foreground group-hover:text-foreground pr-5.5 text-sm transition-colors">
+                  Next
+                </span>
+                <span className="flex items-center gap-1.5 font-medium">
+                  {next.title}
+                  <ChevronRight className="size-4 shrink-0" />
+                </span>
+              </Link>
             )}
           </div>
         )}
         <DocsSponsors className="mt-12 xl:hidden" />
       </div>
 
-      <aside className="hidden w-42 shrink-0 xl:block">
-        <nav className="sticky top-14 -mx-3 max-h-[calc(100svh-3.5rem)] overflow-y-auto px-3 pt-12 pb-10 [scrollbar-gutter:stable]">
-          {tocItems.length > 0 && <DocsToc items={tocItems} />}
-          <DocsSponsors className={tocItems.length > 0 ? "mt-8" : undefined} />
-        </nav>
+      <aside className="hidden w-52 shrink-0 xl:block">
+        <div className="sticky top-14 -mx-3 flex max-h-[calc(100svh-7rem)] flex-col gap-8 pt-14">
+          {tocItems.length > 0 && (
+            <div className="scroll-fade no-scrollbar min-h-0 overflow-y-auto px-3">
+              <DocsToc items={tocItems} />
+            </div>
+          )}
+          <div className="shrink-0 px-3">
+            <DocsSponsors />
+          </div>
+        </div>
       </aside>
     </div>
   );
@@ -169,7 +175,7 @@ export function DocsSection({ title, children }: DocsSectionProps) {
           </a>
         </div>
       )}
-      <div className="[&_em]:text-muted-foreground space-y-4 text-[15px] leading-[1.75] [&_strong]:font-medium [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-5 [&>ol>li]:leading-[1.75] [&>p]:leading-[1.75] [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-5 [&>ul>li]:leading-[1.75]">
+      <div className="[&_em]:text-muted-foreground space-y-4 leading-[1.75] [&_strong]:font-medium [&>*:has(+[data-slot=docs-block])]:mb-6 [&>[data-slot=docs-block]:not(:last-child)]:mb-6 [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-5 [&>ol>li]:leading-[1.75] [&>p]:leading-[1.75] [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-5 [&>ul>li]:leading-[1.75]">
         {children}
       </div>
     </section>
@@ -185,7 +191,7 @@ export function DocsNote({ children }: DocsNoteProps) {
   return (
     <div
       data-slot="docs-note"
-      className="bg-surface text-foreground/80 [&_strong]:text-foreground rounded-lg px-5 py-4 text-[15px] leading-[1.75] [&_strong]:font-medium"
+      className="bg-surface text-foreground/80 [&_strong]:text-foreground rounded-lg px-5 py-4 leading-[1.75] [&_strong]:font-medium"
     >
       {children}
     </div>

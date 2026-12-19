@@ -52,13 +52,13 @@ export function DocsSponsors({ className }: { className?: string }) {
       <Link
         href="/sponsors"
         className={cn(
-          "bg-muted/60 hover:bg-muted dark:bg-muted/30 dark:hover:bg-muted/50 -ml-3 block rounded-xl px-3 py-3 transition-colors focus-visible:-outline-offset-2",
+          "bg-muted/60 hover:bg-muted dark:bg-muted/30 dark:hover:bg-muted/50 block rounded-xl p-3.5 transition-colors focus-visible:-outline-offset-2",
           className,
         )}
       >
         <span className="block text-sm font-medium">Sponsor mapcn</span>
         <span className="text-muted-foreground mt-1.5 block text-xs leading-relaxed">
-          Reach developers building with mapcn.
+          Support the project and reach developers.
         </span>
       </Link>
     );
@@ -67,7 +67,7 @@ export function DocsSponsors({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col", className)}>
       <p className="text-muted-foreground mb-3 text-xs font-medium">Sponsors</p>
-      <div className="-mx-3 flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         {sponsors.map((sponsor) => (
           <SponsorLink
             key={sponsor.name}

@@ -88,13 +88,56 @@ When the theme changes, the basemap style reloads and `isLoaded` drops to `false
 - For thousands of styled points or shapes, use a `MapGeoJSON` layer or a custom `circle` layer. Keep DOM markers for the handful that need rich content.
 - Memoize the data you pass in (`useMemo`), so React doesn't rebuild the source on every render.
 
-## Choropleth or data-only maps
+## Blank maps
 
-Use `<Map blank>` with `MapGeoJSON`. Join your metric onto feature properties and color with a MapLibre expression in the fill paint, for example `["interpolate", ["linear"], ["get", "value"], 0, "#e5e7eb", 100, "#1d4ed8"]`. The `choropleth` block is a complete version with a legend and hover tooltip.
+Use `<Map blank>` when the data is the map: choropleths, dot maps, world arcs, analytics and high-level views of the world. It has no streets or place names, so only what you add shows up.
+
+**1. Add your shapes.** Pass a GeoJSON URL or object to `MapGeoJSON`, or use `MapDots` for a dotted look:
+
+```tsx
+const WORLD_GEOJSON =
+  "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_admin_0_countries.geojson";
+
+<Map blank>
+  <MapGeoJSON data={WORLD_GEOJSON} />
+</Map>
+```
+
+**2. Style them with props.** `fillPaint` and `linePaint` take MapLibre paint with plain colors (`paint` on `MapDots` and `MapArc`). Keep the land muted so the data stands out:
+
+```tsx
+<MapGeoJSON
+  data={WORLD_GEOJSON}
+  fillPaint={{ "fill-color": "#e5e5e5" }}
+  linePaint={false}
+/>
+```
+
+**3. Color by data with expressions.** Any paint value can be a MapLibre expression. Here each country looks up its value by code, and `coalesce` gives countries without one a `0`:
+
+```tsx
+const usersByCountry = { USA: 12400, BRA: 6800, DEU: 3100 };
+
+<MapGeoJSON
+  data={WORLD_GEOJSON}
+  fillPaint={{
+    "fill-color": [
+      "interpolate", ["linear"],
+      ["coalesce", ["get", ["get", "ADM0_A3"], ["literal", usersByCountry]], 0],
+      0, "#e5e5e5",
+      12400, "#525252",
+    ],
+  }}
+/>
+```
+
+**4. Add the rest on top.** `MapArc` and `MapClusterLayer` for more data, and `MapMarker` to name the few places that matter. Layers stack in the order they mount, so if you fetch the land yourself, render the rest only once it has loaded.
+
+For full versions, see the `choropleth` block (legend and hover tooltip) and the `realtime-visitors` block (dot globe with markers).
 
 ## Globe
 
-`<Map projection={{ type: "globe" }} />`. It pairs well with arcs and heatmaps at low zoom.
+`<Map projection={{ type: "globe" }} />`. It pairs well with arcs, dot maps and heatmaps at low zoom.
 
 ## Next.js
 
@@ -111,3 +154,33 @@ worker-src 'self' blob:;
 ```
 
 Add your basemap host too. To self-host the worker, copy `maplibre-gl-worker.mjs` and `maplibre-gl-shared.mjs` from `node_modules/maplibre-gl/dist/` into `public/`, side by side. Then change the worker URL in `loadMapLibre()` near the top of `map.tsx` to `lib.setWorkerUrl("/maplibre-gl-worker.mjs")`.
+
+## Going to production
+
+The default basemap runs on CARTO's servers under their terms (https://carto.com/legal/basemap-terms/). Before shipping:
+
+- **Usage:** 1 million free tile requests a month for commercial use, 5 million for non-commercial. Commercial use above that needs a paid plan.
+- **Attribution:** CARTO and OpenStreetMap must stay credited on the map. Don't hide it.
+- **API key:** without one, CARTO may watermark the tiles. Keys are free (https://carto.com/basemaps/apikey/) and can be restricted to your domain. Pass it in the style URLs:
+
+```tsx
+const carto = "https://basemaps.cartocdn.com/gl";
+
+<Map
+  styles={{
+    light: `${carto}/positron-gl-style/style.json?key=YOUR_KEY`,
+    dark: `${carto}/dark-matter-gl-style/style.json?key=YOUR_KEY`,
+  }}
+/>
+```
+
+You're not tied to CARTO. `styles` takes any MapLibre style, so you can switch to other tiles at any time. OpenFreeMap (https://openfreemap.org) is free with no API key and no request limits:
+
+```tsx
+<Map
+  styles={{
+    light: "https://tiles.openfreemap.org/styles/positron",
+    dark: "https://tiles.openfreemap.org/styles/dark",
+  }}
+/>
+```

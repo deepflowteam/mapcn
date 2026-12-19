@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,24 +20,41 @@ import { docsNavigation } from "@/lib/site-navigation";
 export function DocsSidebar() {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    const active = content?.querySelector("[data-active=true]");
+    if (!content || !active) return;
+
+    const box = content.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.top < box.top || item.bottom > box.bottom) {
+      content.scrollTop +=
+        item.top - box.top - box.height / 2 + item.height / 2;
+    }
+  }, [pathname]);
 
   return (
     <Sidebar
-      className="sticky top-14 z-30 -ml-4 hidden h-[calc(100svh-3.5rem)] w-48 shrink-0 overscroll-none bg-transparent lg:flex"
+      className="sticky top-16 z-30 -ml-4 hidden h-[calc(100svh-9.5rem)] w-56 shrink-0 overscroll-none bg-transparent lg:flex"
       collapsible="none"
     >
-      <SidebarContent className="pt-10">
+      <SidebarContent
+        ref={contentRef}
+        className="scroll-fade no-scrollbar pt-9"
+      >
         {docsNavigation.map((group) => (
           <SidebarGroup key={group.title}>
             <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-0.5">
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       asChild
                       isActive={pathname === item.href}
-                      className="text-foreground hover:bg-sidebar-accent/50 data-[active=true]:font-medium"
+                      className="text-foreground hover:bg-sidebar-accent/50 active:bg-sidebar-accent/50 data-[active=true]:font-medium"
                     >
                       <Link
                         href={item.href}

@@ -15,8 +15,8 @@ export default function ClustersPage() {
     <DocsLayout
       title="Clusters"
       description="Visualize large datasets with automatic point clustering."
-      prev={{ title: "GeoJSON", href: "/docs/geojson" }}
-      next={{ title: "Advanced", href: "/docs/advanced-usage" }}
+      prev={{ title: "Dot Map", href: "/docs/dot-map" }}
+      next={{ title: "Styling", href: "/docs/styling" }}
     >
       <DocsSection>
         <p>
