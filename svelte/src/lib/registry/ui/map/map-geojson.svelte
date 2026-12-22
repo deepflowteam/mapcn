@@ -53,7 +53,8 @@
 		linePaint?: MapLinePaint | false;
 		/**
 		 * Paint merged onto the fill layer for the feature under the cursor, applied
-		 * as a `case` expression keyed on hover feature-state. Requires `promoteId`.
+		 * as a `case` expression keyed on hover feature-state. Requires `promoteId`
+		 * and `interactive`.
 		 */
 		fillHoverPaint?: MapFillPaint;
 		/** Callback when a feature is clicked. */

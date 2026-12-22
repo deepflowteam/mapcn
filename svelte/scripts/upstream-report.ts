@@ -160,6 +160,9 @@ for (const { status, path } of changed) {
 				);
 			}
 		}
+	} else if (path === "src/registry/blocks/__index__.tsx") {
+		// The docs site's block list. The port's demo routes stand in for it.
+		upstreamOnly.push(`- \`${path}\``);
 	} else if (path.startsWith("src/registry/blocks/")) {
 		const target = blockCounterpart(path);
 		if (status === "D") mirror.push(`- \`${path}\` was deleted → remove \`${target}\``);

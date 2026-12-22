@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { mode } from "mode-watcher";
 	import Clock3Icon from "@lucide/svelte/icons/clock-3";
 	import HouseIcon from "@lucide/svelte/icons/house";
 	import StoreIcon from "@lucide/svelte/icons/store";
@@ -10,7 +9,6 @@
 	import {
 		Map,
 		MapMarker,
-		MapRoute,
 		MarkerContent,
 		RouteMarker,
 		RouteProgress,
@@ -18,6 +16,7 @@
 	import { Badge } from "$lib/registry/ui/badge/index.js";
 	import { Button } from "$lib/registry/ui/button/index.js";
 	import * as Card from "$lib/registry/ui/card/index.js";
+	import DeliveryRoute from "./components/delivery-route.svelte";
 	import {
 		buildRouteUrl,
 		deliveryMeals,
@@ -46,9 +45,6 @@
 
 	let routeData = $state.raw<OsrmRouteData | null>(null);
 	let loading = $state(true);
-	const remainingRouteColor = $derived(
-		mode.current === "dark" ? routeStyle.remaining.color.dark : routeStyle.remaining.color.light
-	);
 	const remainingDuration = $derived(
 		routeData ? routeData.duration * (1 - progressFraction) : undefined
 	);
@@ -163,15 +159,7 @@
 				minZoom={mapView.minZoom}
 				maxZoom={mapView.maxZoom}
 			>
-				<MapRoute
-					id="delivery-route"
-					coordinates={routeData?.coordinates ?? []}
-					progress={progressFraction}
-					color={remainingRouteColor}
-					width={routeStyle.remaining.width}
-					opacity={routeStyle.remaining.opacity}
-					interactive={false}
-				>
+				<DeliveryRoute coordinates={routeData?.coordinates ?? []}>
 					<RouteProgress
 						color={routeStyle.progress.color}
 						width={routeStyle.progress.width}
@@ -196,7 +184,7 @@
 							</div>
 						</MarkerContent>
 					</RouteMarker>
-				</MapRoute>
+				</DeliveryRoute>
 
 				<MapMarker longitude={pickup.lng} latitude={pickup.lat}>
 					<MarkerContent>

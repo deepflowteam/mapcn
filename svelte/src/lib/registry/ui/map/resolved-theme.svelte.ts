@@ -14,10 +14,7 @@ export function useResolvedTheme(getThemeProp: () => Theme | undefined) {
 		// Watch for document theme changes (e.g., mode-watcher toggling the class,
 		// the data-theme attribute or color-scheme).
 		const observer = new MutationObserver(() => {
-			const docTheme = getDocumentTheme();
-			if (docTheme) {
-				detectedTheme = docTheme;
-			}
+			detectedTheme = getDocumentTheme() ?? getSystemTheme();
 		});
 		observer.observe(document.documentElement, {
 			attributes: true,

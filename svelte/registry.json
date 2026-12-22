@@ -38,6 +38,10 @@
 					"type": "registry:ui"
 				},
 				{
+					"path": "src/lib/registry/ui/map/dots-utils.ts",
+					"type": "registry:ui"
+				},
+				{
 					"path": "src/lib/registry/ui/map/index.ts",
 					"type": "registry:ui"
 				},
@@ -51,6 +55,10 @@
 				},
 				{
 					"path": "src/lib/registry/ui/map/map-controls.svelte",
+					"type": "registry:ui"
+				},
+				{
+					"path": "src/lib/registry/ui/map/map-dots.svelte",
 					"type": "registry:ui"
 				},
 				{
@@ -198,13 +206,16 @@
 			"type": "registry:block",
 			"title": "Choropleth",
 			"description": "World choropleth map shading countries by a metric, with a hover tooltip and legend.",
-			"dependencies": [
-				"mode-watcher"
-			],
+			"dependencies": [],
 			"registryDependencies": [
 				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
 			],
 			"files": [
+				{
+					"path": "src/lib/registry/blocks/choropleth/components/country-layer.svelte",
+					"type": "registry:page",
+					"target": "choropleth/components/country-layer.svelte"
+				},
 				{
 					"path": "src/lib/registry/blocks/choropleth/data.ts",
 					"type": "registry:page",
@@ -262,13 +273,83 @@
 			}
 		},
 		{
+			"name": "realtime-visitors",
+			"type": "registry:block",
+			"title": "Realtime Visitors",
+			"description": "Active visitors on a rotating dot globe, with avatar markers and a ranking by country or source.",
+			"dependencies": [
+				"shadcn-svelte@^1.8.2"
+			],
+			"registryDependencies": [
+				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+				"separator",
+				"tabs"
+			],
+			"files": [
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/components/breakdown-list.svelte",
+					"type": "registry:page",
+					"target": "realtime-visitors/components/breakdown-list.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/components/country-marker.svelte",
+					"type": "registry:page",
+					"target": "realtime-visitors/components/country-marker.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/components/globe-camera.svelte",
+					"type": "registry:page",
+					"target": "realtime-visitors/components/globe-camera.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/components/visitor-globe.svelte",
+					"type": "registry:page",
+					"target": "realtime-visitors/components/visitor-globe.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/components/visitor-panel.svelte",
+					"type": "registry:page",
+					"target": "realtime-visitors/components/visitor-panel.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/components/world-dots.svelte",
+					"type": "registry:page",
+					"target": "realtime-visitors/components/world-dots.svelte"
+				},
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/data.ts",
+					"type": "registry:page",
+					"target": "realtime-visitors/data.ts"
+				},
+				{
+					"path": "src/lib/registry/blocks/realtime-visitors/page.svelte",
+					"type": "registry:page",
+					"target": "realtime-visitors/+page.svelte"
+				},
+				{
+					"path": "src/lib/registry/lib/use-world-data.svelte.ts",
+					"type": "registry:lib"
+				}
+			],
+			"css": {
+				"@import \"shadcn-svelte/tailwind.css\"": {}
+			},
+			"categories": [
+				"analytics",
+				"realtime",
+				"globe"
+			],
+			"meta": {
+				"iframeHeight": "720px"
+			}
+		},
+		{
 			"name": "delivery-tracker",
 			"type": "registry:block",
 			"title": "Delivery Tracker",
 			"description": "Live order tracking with route progress, courier position, and order details.",
 			"dependencies": [
-				"@lucide/svelte",
-				"mode-watcher"
+				"@lucide/svelte"
 			],
 			"registryDependencies": [
 				"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
@@ -277,6 +358,11 @@
 				"button"
 			],
 			"files": [
+				{
+					"path": "src/lib/registry/blocks/delivery-tracker/components/delivery-route.svelte",
+					"type": "registry:page",
+					"target": "delivery/components/delivery-route.svelte"
+				},
 				{
 					"path": "src/lib/registry/blocks/delivery-tracker/data.ts",
 					"type": "registry:page",

@@ -24,18 +24,10 @@
 		 */
 		progress?: number;
 		/**
-		 * Marks this route as the selected one: it moves above sibling routes and
-		 * switches to the `active*` styles below. (default: false)
+		 * Marks this route as the selected one, which moves it above sibling routes.
+		 * (default: false)
 		 */
 		active?: boolean;
-		/** Line color while `active`. Falls back to `color`. */
-		activeColor?: string;
-		/** Line width while `active`. Falls back to `width`. */
-		activeWidth?: number;
-		/** Line opacity while `active`. Falls back to `opacity`. */
-		activeOpacity?: number;
-		/** Dash pattern while `active`. Falls back to `dashArray`. */
-		activeDashArray?: [number, number];
 		/** Optional MapLibre layer id to insert the route layers before (z-order control). */
 		beforeId?: string;
 		/** Callback when the route line is clicked */
@@ -74,10 +66,6 @@
 		dashArray,
 		progress,
 		active = false,
-		activeColor,
-		activeWidth,
-		activeOpacity,
-		activeDashArray,
 		beforeId,
 		onClick,
 		onMouseEnter,
@@ -104,11 +92,6 @@
 		const next = untrack(() => $state.snapshot(coordinatesProp));
 		return next.length > 0 ? next : EMPTY_COORDINATES;
 	});
-
-	const resolvedColor = $derived(active ? (activeColor ?? color) : color);
-	const resolvedWidth = $derived(active ? (activeWidth ?? width) : width);
-	const resolvedOpacity = $derived(active ? (activeOpacity ?? opacity) : opacity);
-	const resolvedDashArray = $derived(active ? (activeDashArray ?? dashArray) : dashArray);
 
 	const measure = $derived(measureRoute(coordinates));
 	const traveled = $derived(
@@ -161,10 +144,10 @@
 					source: currentSourceId,
 					layout: { "line-join": "round", "line-cap": "round" },
 					paint: {
-						"line-color": resolvedColor,
-						"line-width": resolvedWidth,
-						"line-opacity": resolvedOpacity,
-						...(resolvedDashArray && { "line-dasharray": resolvedDashArray }),
+						"line-color": color,
+						"line-width": width,
+						"line-opacity": opacity,
+						...(dashArray && { "line-dasharray": dashArray }),
 					},
 				},
 				resolveBeforeId(map, beforeId)
@@ -209,10 +192,10 @@
 	$effect(() => {
 		const map = mapContext.map;
 		const currentLayerId = layerId;
-		const lineColor = resolvedColor;
-		const lineWidth = resolvedWidth;
-		const lineOpacity = resolvedOpacity;
-		const lineDashArray = resolvedDashArray;
+		const lineColor = color;
+		const lineWidth = width;
+		const lineOpacity = opacity;
+		const lineDashArray = dashArray;
 		if (!mapContext.isLoaded || !map || !map.getLayer(currentLayerId)) return;
 
 		map.setPaintProperty(currentLayerId, "line-color", lineColor);
@@ -290,6 +273,7 @@
 			map.off("click", currentLayerId, handleClick);
 			map.off("mouseenter", currentLayerId, handleMouseEnter);
 			map.off("mouseleave", currentLayerId, handleMouseLeave);
+			map.getCanvas().style.cursor = "";
 		};
 	});
 
@@ -310,16 +294,16 @@
 			return progress;
 		},
 		get color() {
-			return resolvedColor;
+			return color;
 		},
 		get width() {
-			return resolvedWidth;
+			return width;
 		},
 		get opacity() {
-			return resolvedOpacity;
+			return opacity;
 		},
 		get dashArray() {
-			return resolvedDashArray;
+			return dashArray;
 		},
 		get beforeId() {
 			return beforeId;

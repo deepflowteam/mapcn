@@ -243,6 +243,9 @@
 		get isLoaded() {
 			return isLoaded && isStyleLoaded;
 		},
+		get isGlobe() {
+			return isGlobe;
+		},
 		get resolvedTheme() {
 			return resolvedTheme.current;
 		},
@@ -252,7 +255,7 @@
 <!-- `data-slot` (Svelte only) lets scripts/mapcn-sync.mjs scope the MapLibre styles to these maps. -->
 <div bind:this={container} data-slot="map" class={cn("relative h-full w-full", className)}>
 	{#if !isLoaded || loading}
-		<div class="absolute inset-0 z-10 flex items-center justify-center bg-background/50">
+		<div class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
 			<div class="flex gap-1">
 				<span class="size-1.5 animate-pulse rounded-full bg-muted-foreground/60"></span>
 				<span

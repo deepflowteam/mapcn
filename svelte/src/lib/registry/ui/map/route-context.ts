@@ -13,7 +13,7 @@ export type RouteContextValue = {
 	/** The traveled slice of the route. Empty when `progress` is unset. */
 	readonly traveled: [number, number][];
 	readonly progress: number | undefined;
-	/** Base line style, with `active` overrides already applied. */
+	/** Base line style. Child layers inherit it. */
 	readonly color: string;
 	readonly width: number;
 	readonly opacity: number;

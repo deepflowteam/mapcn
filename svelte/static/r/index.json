@@ -42,9 +42,7 @@
 		"title": "Choropleth",
 		"type": "registry:block",
 		"description": "World choropleth map shading countries by a metric, with a hover tooltip and legend.",
-		"dependencies": [
-			"mode-watcher"
-		],
+		"dependencies": [],
 		"registryDependencies": [
 			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json"
 		],
@@ -72,13 +70,30 @@
 		"relativeUrl": "analytics-card.json"
 	},
 	{
+		"name": "realtime-visitors",
+		"title": "Realtime Visitors",
+		"type": "registry:block",
+		"description": "Active visitors on a rotating dot globe, with avatar markers and a ranking by country or source.",
+		"dependencies": [
+			"shadcn-svelte@^1.8.2"
+		],
+		"registryDependencies": [
+			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",
+			"separator",
+			"tabs"
+		],
+		"meta": {
+			"iframeHeight": "720px"
+		},
+		"relativeUrl": "realtime-visitors.json"
+	},
+	{
 		"name": "delivery-tracker",
 		"title": "Delivery Tracker",
 		"type": "registry:block",
 		"description": "Live order tracking with route progress, courier position, and order details.",
 		"dependencies": [
-			"@lucide/svelte",
-			"mode-watcher"
+			"@lucide/svelte"
 		],
 		"registryDependencies": [
 			"https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/map.json",

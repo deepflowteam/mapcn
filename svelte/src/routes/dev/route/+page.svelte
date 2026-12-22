@@ -61,10 +61,9 @@
 			<MapRoute
 				id="alt"
 				coordinates={altCoords}
-				color="#9ca3af"
+				color={activeA ? "#9ca3af" : "#10b981"}
+				width={activeA ? 3 : 6}
 				active={!activeA}
-				activeColor="#10b981"
-				activeWidth={6}
 				dashArray={[2, 2]}
 			/>
 			<MapRoute
@@ -72,8 +71,8 @@
 				coordinates={routeA}
 				{progress}
 				active={activeA}
-				activeColor="#2563eb"
-				activeWidth={6}
+				color={activeA ? "#2563eb" : "#4285F4"}
+				width={activeA ? 6 : 3}
 				onClick={() => clicks++}
 				onMouseEnter={() => (hovering = true)}
 				onMouseLeave={() => (hovering = false)}

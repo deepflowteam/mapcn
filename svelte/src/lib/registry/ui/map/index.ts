@@ -12,6 +12,7 @@ import RouteMarker from "./route-marker.svelte";
 import MapArc from "./map-arc.svelte";
 import MapGeoJSON from "./map-geojson.svelte";
 import MapClusterLayer from "./map-cluster-layer.svelte";
+import MapDots from "./map-dots.svelte";
 
 export { useMap } from "./context.js";
 
@@ -30,6 +31,7 @@ export {
 	MapArc,
 	MapGeoJSON,
 	MapClusterLayer,
+	MapDots,
 };
 
 export type { MapRef, MapViewport, MapStyleOption } from "./map-utils.js";
@@ -54,3 +56,4 @@ export type {
 	MapGeoJSONEvent,
 } from "./map-geojson.svelte";
 export type { MapClusterLayerProps } from "./map-cluster-layer.svelte";
+export type { MapDotsProps } from "./map-dots.svelte";

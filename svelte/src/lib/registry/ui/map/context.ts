@@ -9,6 +9,7 @@ export type MapContextValue = {
 	readonly map: MapLibreGL.Map | null;
 	readonly mapLib: MapLibreModule | null;
 	readonly isLoaded: boolean;
+	readonly isGlobe: boolean;
 	readonly resolvedTheme: Theme;
 };
 

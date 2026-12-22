@@ -45,7 +45,7 @@ Blocks install as SvelteKit routes, with the shadcn-svelte components they use a
 npx shadcn-svelte@latest add https://raw.githubusercontent.com/deepflowteam/mapcn/main/svelte/static/r/delivery-tracker.json
 ```
 
-Available blocks: `analytics-card`, `analytics-map`, `choropleth`, `community-globe`, `delivery-tracker`, `heatmap`, `logistics-network`, `store-locator`, `uptime-monitor`. Blocks that follow the theme use [mode-watcher](https://mode-watcher.svecosystem.com), as shadcn-svelte's dark mode guide sets it up (`<ModeWatcher />` in the root layout).
+Available blocks: `analytics-card`, `analytics-map`, `choropleth`, `community-globe`, `delivery-tracker`, `heatmap`, `logistics-network`, `realtime-visitors`, `store-locator`, `uptime-monitor`. Blocks follow the map's own theme detection (`useMap().resolvedTheme`), so they work with [mode-watcher](https://mode-watcher.svecosystem.com) or a plain `dark` class.
 
 The registry is generated into `svelte/static/r/` and served straight from this repository's `main` branch, so a push publishes it.
 
@@ -58,7 +58,7 @@ The registry is generated into `svelte/static/r/` and served straight from this 
 | `svelte/src/lib/registry/blocks/` | Port of `src/registry/blocks/`, same layout (`page.tsx` → `page.svelte`) |
 | `svelte/src/lib/registry/lib/` | Port of the lib files blocks use (`use-world-data`) |
 | `svelte/src/lib/registry/ui/<name>/` | shadcn-svelte components the blocks use, installed here (`components.json`) so registry imports match the registry's default aliases |
-| `svelte/src/routes/` | Demo pages: `/` (core), `/dev/*` (routes, GeoJSON, arcs, clusters), `/blocks/<name>` |
+| `svelte/src/routes/` | Demo pages: `/` (core), `/dev/*` (routes, GeoJSON, dots, arcs, clusters), `/blocks/<name>` |
 | `svelte/scripts/build-registry.ts` | Generates `svelte/registry.json` (map files from the folder; block items derived from upstream `registry.json`) and builds `svelte/static/r/` (`npm run registry:build` in `svelte/`) |
 | `svelte/scripts/mapcn-sync.mjs` | Installs or updates the map into any folder of a project (see Install) |
 | `svelte/scripts/upstream-report.ts` | Lists upstream changes and the Svelte files that mirror them |
@@ -74,10 +74,9 @@ The registry is generated into `svelte/static/r/` and served straight from this 
 | `children` | `children` snippet (`<MapMarker>…</MapMarker>` works the same) |
 | `ref` on `<Map>` (the MapLibre instance) | `bind:map` |
 | `viewport` + `onViewportChange` (controlled) | `bind:viewport`. A plain `viewport` sets the initial view and jumps the map whenever it is assigned again, even to an equal value after the user panned. To only observe the viewport, use `onViewportChange` or `bind:viewport`. |
-| `useMap()` hook | `useMap()` returns a context object whose `map`, `mapLib`, `isLoaded` and `resolvedTheme` are reactive getters: read them inside `$derived` or `$effect`. |
+| `useMap()` hook | `useMap()` returns a context object whose `map`, `mapLib`, `isLoaded`, `isGlobe` and `resolvedTheme` are reactive getters: read them inside `$derived` or `$effect`. |
 | Error boundary around `<Map>` | Wrap it in `<svelte:boundary>`: load and WebGL errors are thrown from an effect. |
 | Theme detection (`next-themes`) | Reads a `dark`/`light` class, `data-theme`, or (Svelte only) the inline `color-scheme` on `<html>`, then the system preference. mode-watcher adds no `light` class, only `color-scheme`. |
-| `next-themes` in blocks | `mode.current` from mode-watcher |
 | `recharts` in blocks | layerchart, through shadcn-svelte's `chart` |
 
 The `<Map>` container also carries `data-slot="map"`, which the sync script scopes its styles to.
@@ -109,9 +108,9 @@ node svelte/scripts/upstream-report.ts main upstream/main
 
 ## Porting conventions
 
-- One React component per Svelte file, named in kebab-case (`MapRoute` → `map-route.svelte`). Framework-free code goes in `.ts` files and is copied as is: `map-utils.ts`, `route-utils.ts`, `arc-utils.ts`. Keep names, doc comments, class strings, defaults, layer and source ids identical to upstream.
+- One React component per Svelte file, named in kebab-case (`MapRoute` → `map-route.svelte`). Framework-free code goes in `.ts` files and is copied as is: `map-utils.ts`, `route-utils.ts`, `arc-utils.ts`, `dots-utils.ts`. Keep names, doc comments, class strings, defaults, layer and source ids identical to upstream.
 - `useEffect` → `$effect`, `useMemo` → `$derived`. Instances React creates once with `useMemo(…, [])` are created at the top of the script inside `untrack`. Effects React runs only on `[isLoaded, map]` read other props through `untrack`.
 - Where React relies on stable identity (`useStableValue`), compare a `JSON.stringify` key in a `$derived`, so inline objects and arrays don't re-run effects.
 - Contexts (`context.ts`, `route-context.ts`) are objects with getters, so consumers stay reactive.
-- Blocks: keep each React file as a Svelte file at the same path. A helper component defined inside a React file becomes a snippet in the same Svelte file; when it needs `useMap()` it must be a child component of `<Map>`, so it moves to `components/` (the heatmap's `globe-heatmap-layers.svelte`). Import UI as `$lib/registry/ui/<name>/index.js` and map code as `$lib/registry/ui/map/index.js`: the CLI rewrites these to the user's aliases.
+- Blocks: keep each React file as a Svelte file at the same path. A helper component defined inside a React file becomes a snippet in the same Svelte file; when it needs `useMap()` it must be a child component of `<Map>`, so it moves to `components/` (the heatmap's `globe-heatmap-layers.svelte`, the choropleth's `country-layer.svelte`). Import UI as `$lib/registry/ui/<name>/index.js` and map code as `$lib/registry/ui/map/index.js`: the CLI rewrites these to the user's aliases.
 - `createPortal` → the `portal` attachment (`portal.ts`), on an element wrapped in a Svelte-owned `<div hidden>`. Never attach it to a component's root node: see the comment in `portal.ts`.

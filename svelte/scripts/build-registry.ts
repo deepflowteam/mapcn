@@ -25,11 +25,17 @@ const DEPENDENCY_MAP: Record<string, string[]> = {
 	"lucide-react": ["@lucide/svelte"],
 	"next-themes": ["mode-watcher"],
 	recharts: ["layerchart", "d3-shape"],
+	shadcn: ["shadcn-svelte@^1.8.2"],
 };
 
 /** Type packages the Svelte counterparts of a React dependency need. */
 const DEV_DEPENDENCY_MAP: Record<string, string[]> = {
 	recharts: ["@types/d3-shape"],
+};
+
+/** CSS at-rules in upstream items → their Svelte counterparts. */
+const CSS_MAP: Record<string, string> = {
+	'@import "shadcn/tailwind.css"': '@import "shadcn-svelte/tailwind.css"',
 };
 
 /** React-only files → their Svelte counterparts, by upstream path. */
@@ -45,6 +51,7 @@ type RegistryItem = {
 	description?: string;
 	dependencies?: string[];
 	devDependencies?: string[];
+	css?: Record<string, unknown>;
 	registryDependencies?: string[];
 	files: RegistryFile[];
 	categories?: string[];
@@ -60,8 +67,16 @@ function listFiles(dir: string): string[] {
 		.sort();
 }
 
+/** `shadcn@^4.24.1` → `shadcn`; scoped names keep their leading `@`. */
+function packageName(dependency: string) {
+	const at = dependency.lastIndexOf("@");
+	return at > 0 ? dependency.slice(0, at) : dependency;
+}
+
 function svelteDependencies(dependencies: string[] = []) {
-	const mapped = dependencies.flatMap((dependency) => DEPENDENCY_MAP[dependency] ?? [dependency]);
+	const mapped = dependencies.flatMap(
+		(dependency) => DEPENDENCY_MAP[packageName(dependency)] ?? [dependency]
+	);
 	return [...new Set(mapped)];
 }
 
@@ -84,7 +99,7 @@ function blockItem(upstream: RegistryItem): RegistryItem | null {
 	}
 
 	const devDependencies = (upstream.dependencies ?? []).flatMap(
-		(dependency) => DEV_DEPENDENCY_MAP[dependency] ?? []
+		(dependency) => DEV_DEPENDENCY_MAP[packageName(dependency)] ?? []
 	);
 
 	return {
@@ -98,6 +113,11 @@ function blockItem(upstream: RegistryItem): RegistryItem | null {
 			dependency === "@mapcn/map" ? MAP_ITEM_URL : dependency
 		),
 		files,
+		...(upstream.css && {
+			css: Object.fromEntries(
+				Object.entries(upstream.css).map(([rule, body]) => [CSS_MAP[rule] ?? rule, body])
+			),
+		}),
 		...(upstream.categories && { categories: upstream.categories }),
 		...(upstream.meta && { meta: upstream.meta }),
 	};
