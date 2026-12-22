@@ -4,6 +4,7 @@ import {
   skillInstallCommand,
   skillRawUrl,
 } from "@/lib/llm-prompts";
+import { mapAnatomy } from "@/lib/map-anatomy";
 
 interface ComponentDoc {
   title: string;
@@ -64,9 +65,16 @@ export function createBasemapMarkdown() {
   return `## Basemap Selection
 
 - Use ${code("<Map>")} without ${code("blank")} for the default free CARTO basemap tiles. This is best for store locators, delivery tracking, logistics maps, address maps, and any UI where users need streets, place labels, or geographic context.
-- Use ${code("<Map blank>")} for a transparent, tile-less canvas. Used alone it renders nothing; add your own layers such as ${code("MapGeoJSON")}, ${code("MapArc")}, markers, clusters, or custom MapLibre layers. Globes get a tinted sphere. This is best for choropleths, arc maps, dot maps, dashboards, and data visualizations where the data should define the geography.
+- Use ${code("<Map blank>")} for an empty, tile-less canvas when the data is the map: choropleths, arc maps, dot maps, analytics and high-level views of the world. Used alone it renders nothing; add your own layers such as ${code("MapGeoJSON")}, ${code("MapDots")}, ${code("MapArc")}, markers, clusters, or custom MapLibre layers. Globes get a tinted sphere.
 - If the user wants a blank map with only countries or country borders, use ${code("<Map blank>")} with ${code("<MapGeoJSON data={WORLD_GEOJSON} />")}. For world countries, a Natural Earth GeoJSON source works well: ${code("https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_admin_0_countries.geojson")}. Users can also provide their own GeoJSON URL or GeoJSON object to ${code("MapGeoJSON")}.
 - Use the ${code("styles")} prop for custom MapLibre-compatible style URLs or style objects, for example MapTiler, OpenFreeMap, CARTO, or a self-hosted style. Explicit ${code("styles")} override ${code("blank")}.
+`;
+}
+
+export function createAnatomyMarkdown() {
+  return `\`\`\`text
+${mapAnatomy}
+\`\`\`
 `;
 }
 
@@ -84,6 +92,10 @@ function getComponentDocs() {
 
     return components;
   });
+}
+
+function markdownHref(href: string) {
+  return href.startsWith("/docs/") ? `${href}.md` : href;
 }
 
 export function getRegistryItem(name: string) {
@@ -139,7 +151,7 @@ ${createBasemapMarkdown()}
 
 Install once with ${code(mapInstallCommand)}, then import these APIs from ${code("@/components/ui/map")}:
 
-${components.map((item) => `- [${item.title}](${item.href}) - ${item.description}`).join("\n")}
+${components.map((item) => `- [${item.title}](${markdownHref(item.href)}) - ${item.description}`).join("\n")}
 
 ## Blocks
 
@@ -175,6 +187,6 @@ ${formatList(item.registryDependencies)}
 
 ${formatFiles(item.files)}
 
-${item.name === "map" ? createBasemapMarkdown() : ""}
+${item.name === "map" ? `## Structure\n\n${createAnatomyMarkdown()}\n${createBasemapMarkdown()}` : ""}
 `;
 }

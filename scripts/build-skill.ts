@@ -3,7 +3,12 @@ import fs from "fs";
 import path from "path";
 
 import registry from "../registry.json";
-import { createBasemapMarkdown, type RegistryItem } from "@/lib/llm-content";
+import {
+  createAnatomyMarkdown,
+  createBasemapMarkdown,
+  type RegistryItem,
+} from "@/lib/llm-content";
+import { mapAnatomy } from "@/lib/map-anatomy";
 
 // SKILL.md and references/patterns.md are hand-written. This script fills the
 // generated sections of SKILL.md and rewrites the generated reference files.
@@ -26,7 +31,7 @@ const groups: {
     exports: {
       Map: "The map itself. Fills its parent, takes `center` ([lng, lat]), `zoom`, `theme`, `styles`, `blank`, `projection`, controlled `viewport`, `loading`, plus any MapLibre map option.",
       useMap:
-        "Hook for children of `<Map>`: returns `{ map, isLoaded }` for raw MapLibre access.",
+        "Hook for children of `<Map>`: returns `{ map, isLoaded, resolvedTheme }` for raw MapLibre access and theme-aware paint colors.",
     },
   },
   {
@@ -75,7 +80,7 @@ const groups: {
     docs: "/docs/arcs",
     exports: {
       MapArc:
-        "Curved lines between origin/destination pairs (flights, trade lanes), with hover and click events.",
+        "Curved lines between origin/destination pairs (flights, trade lanes), with `paint` (line paint), `hoverPaint` and hover and click events.",
     },
   },
   {
@@ -84,6 +89,14 @@ const groups: {
     exports: {
       MapGeoJSON:
         "Fill and outline layers from a GeoJSON object or URL, with `fillPaint`, `linePaint`, `fillHoverPaint` and hover and click events. Pair with `<Map blank>` for choropleths.",
+    },
+  },
+  {
+    title: "Dot Map",
+    docs: "/docs/dot-map",
+    exports: {
+      MapDots:
+        "Fills GeoJSON polygons (a FeatureCollection object, fetched in the parent) with a straight grid of round dots, set by `spacing` and `size`. Small countries can fall between dots; use `MapGeoJSON` when every one must show. Dots keep their feature's properties for `paint` (fill paint) expressions. Follows the Map's projection, flat or globe. Pair with `<Map blank>`.",
     },
   },
   {
@@ -131,14 +144,28 @@ function checkExportsCovered() {
   const exported = getMapExports();
   const missing = exported.filter((name) => !documented.has(name));
   const stale = [...documented].filter((name) => !exported.includes(name));
-  if (missing.length || stale.length) {
+  const tree: string[] = mapAnatomy.match(/\w+/g) ?? [];
+  const notInTree = exported.filter(
+    (name) => name !== "useMap" && !tree.includes(name),
+  );
+  const staleInTree = tree.filter((name) => !exported.includes(name));
+  if (
+    missing.length ||
+    stale.length ||
+    notInTree.length ||
+    staleInTree.length
+  ) {
     throw new Error(
       [
         missing.length && `Undocumented exports: ${missing.join(", ")}`,
         stale.length && `Documented but not exported: ${stale.join(", ")}`,
+        notInTree.length && `Not in the anatomy tree: ${notInTree.join(", ")}`,
+        staleInTree.length &&
+          `In the anatomy tree but not exported: ${staleInTree.join(", ")}`,
       ]
         .filter(Boolean)
-        .join("\n") + "\nUpdate `groups` in scripts/build-skill.ts.",
+        .join("\n") +
+        "\nUpdate `groups` in scripts/build-skill.ts and src/lib/map-anatomy.ts.",
     );
   }
 }
@@ -154,17 +181,6 @@ function fillSection(source: string, name: string, content: string) {
     pattern,
     (_, open, close) => `${open}\n${content.trim()}\n${close}`,
   );
-}
-
-function createComponentList() {
-  return groups
-    .map(
-      (g) =>
-        `- **${g.title}:** ${Object.keys(g.exports)
-          .map((name) => `\`${name}\``)
-          .join(", ")}`,
-    )
-    .join("\n");
 }
 
 function createComponentsMarkdown() {
@@ -184,10 +200,20 @@ function createComponentsMarkdown() {
   return [
     "# Components",
     "",
-    "All exports come from `@/components/ui/map`, installed by `npx shadcn@latest add @mapcn/map`. Every prop is typed and commented in that file, so read it for exact props. Prop types are exported too (`MapProps`, `MapMarkerProps`, …), along with `MapRef` for `<Map ref>` and `MapViewport`.\n\nExamples link to the source of the demos in the docs. Fetch one only when you need a full working version. If a link fails, the docs page above shows the same example. They import from `@/registry/map`, which is `@/components/ui/map` in an installed project.",
+    "All exports come from `@/components/ui/map`, installed by `npx shadcn@latest add @mapcn/map`. Every prop is typed and commented in that file, so read it for exact props. Prop types are exported too (`MapProps`, `MapMarkerProps`, …), along with `MapRef` for `<Map ref>` and `MapViewport`.\n\nExamples link to the source of the demos in the docs. Fetch one only when you need a full working version. If a link fails, the docs page above shows the same example. They import from `@/registry/map`, which is `@/components/ui/map` in an installed project. Other `@/components/ui/*` imports are shadcn/ui components; add any that are missing with `npx shadcn@latest add <name>`.",
     "",
     ...sections.flatMap((s) => [s, ""]),
-    "## Advanced",
+    "## Styling",
+    "",
+    `Docs: ${SITE}/docs/styling`,
+    ...formatExamples("/docs/styling"),
+    "",
+    "## Basemaps",
+    "",
+    `Docs: ${SITE}/docs/basemaps`,
+    ...formatExamples("/docs/basemaps"),
+    "",
+    "## Using MapLibre",
     "",
     `Docs: ${SITE}/docs/advanced-usage`,
     ...formatExamples("/docs/advanced-usage"),
@@ -204,12 +230,6 @@ function formatExamples(docs: string) {
   );
   if (!files.length) return [];
   return ["", "Examples:", ...files.map((file) => `- ${EXAMPLES_RAW}/${file}`)];
-}
-
-function usesNextThemes(block: RegistryItem) {
-  return (block.files ?? []).some((file) =>
-    fs.readFileSync(path.join(ROOT, file.path), "utf8").includes("next-themes"),
-  );
 }
 
 function createBlocksMarkdown() {
@@ -230,9 +250,6 @@ function createBlocksMarkdown() {
       "",
       page?.target ? `- Adds the page at \`${page.target}\`` : null,
       `- Files: ${(block.files ?? []).map((file) => `\`${file.target ?? file.path}\``).join(", ")}`,
-      usesNextThemes(block)
-        ? "- Reads the theme with `useTheme` from `next-themes`. Without next-themes, use the project's own theme hook, or remove it and let the map follow the theme itself."
-        : null,
       block.registryDependencies?.length
         ? `- Pulls in: ${block.registryDependencies.map((dep) => `\`${dep}\``).join(", ")}`
         : null,
@@ -269,7 +286,7 @@ function main() {
   const skillPath = path.join(SKILL_DIR, "SKILL.md");
   let skill = fs.readFileSync(skillPath, "utf8");
   skill = fillSection(skill, "basemap", createBasemapMarkdown());
-  skill = fillSection(skill, "components", createComponentList());
+  skill = fillSection(skill, "components", createAnatomyMarkdown());
   fs.writeFileSync(skillPath, skill);
 
   fs.writeFileSync(

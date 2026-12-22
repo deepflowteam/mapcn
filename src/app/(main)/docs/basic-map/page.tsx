@@ -1,15 +1,9 @@
-import {
-  DocsLayout,
-  DocsSection,
-  DocsCode,
-  DocsNote,
-} from "../_components/docs";
+import { DocsLayout, DocsSection, DocsCode } from "../_components/docs";
 import { TextLink } from "@/components/text-link";
+import { CodeBlock } from "../_components/code-block";
 import { ComponentPreview } from "../_components/component-preview";
 import { BasicMapExample } from "../_components/examples/basic-map-example";
 import { ControlledMapExample } from "../_components/examples/controlled-map-example";
-import { CustomStyleExample } from "../_components/examples/custom-style-example";
-import { BlankMapExample } from "../_components/examples/blank-map-example";
 import { getExampleSource } from "../_components/get-example-source";
 import { Metadata } from "next";
 
@@ -17,27 +11,39 @@ export const metadata: Metadata = {
   title: "Map",
 };
 
+const usageCode = `import { Map } from "@/components/ui/map";
+
+<div className="h-[400px]">
+  <Map center={[-74.006, 40.7128]} zoom={12} />
+</div>`;
+
 export default function BasicMapPage() {
   const basicMapSource = getExampleSource("basic-map-example.tsx");
   const controlledMapSource = getExampleSource("controlled-map-example.tsx");
-  const customStyleSource = getExampleSource("custom-style-example.tsx");
-  const blankMapSource = getExampleSource("blank-map-example.tsx");
 
   return (
     <DocsLayout
       title="Map"
-      description="The simplest way to add an interactive map to your application."
+      description="An interactive map that follows your light and dark theme."
       prev={{ title: "API Reference", href: "/docs/api-reference" }}
       next={{ title: "Controls", href: "/docs/controls" }}
     >
-      <DocsSection title="Basic Usage">
+      <DocsSection>
+        <ComponentPreview code={basicMapSource}>
+          <BasicMapExample />
+        </ComponentPreview>
         <p>
           The <DocsCode>Map</DocsCode> component handles MapLibre GL setup,
           theming, and provides context for child components.
         </p>
-        <ComponentPreview code={basicMapSource}>
-          <BasicMapExample />
-        </ComponentPreview>
+      </DocsSection>
+
+      <DocsSection title="Usage">
+        <CodeBlock code={usageCode} />
+        <p>
+          <DocsCode>Map</DocsCode> fills its parent, so set a height on the
+          parent. Coordinates are <DocsCode>[longitude, latitude]</DocsCode>.
+        </p>
       </DocsSection>
 
       <DocsSection title="Controlled Mode">
@@ -52,39 +58,13 @@ export default function BasicMapPage() {
         </ComponentPreview>
       </DocsSection>
 
-      <DocsSection title="Blank Basemap">
+      <DocsSection title="Basemap">
         <p>
-          The <DocsCode>blank</DocsCode> prop swaps the default street basemap
-          for a transparent, tile-less canvas - perfect for data visualizations
-          where you draw your own layers instead of showing streets and labels.
+          The map uses CARTO&apos;s free street tiles by default. Add{" "}
+          <DocsCode>blank</DocsCode> for an empty canvas, or pass your own{" "}
+          <DocsCode>styles</DocsCode>. See{" "}
+          <TextLink href="/docs/basemaps">Basemaps</TextLink> for how to choose.
         </p>
-        <DocsNote>
-          <strong>Note:</strong> <DocsCode>blank</DocsCode> is a blank canvas.
-          Used alone, <DocsCode>{"<Map blank />"}</DocsCode> renders nothing -
-          you must add your own layers on top (e.g.{" "}
-          <DocsCode>MapGeoJSON</DocsCode>, <DocsCode>MapArc</DocsCode>, or
-          markers). See <TextLink href="/docs/geojson">GeoJSON</TextLink> for
-          more on rendering shapes on a blank map.
-        </DocsNote>
-        <p>
-          Here, a <DocsCode>MapGeoJSON</DocsCode> layer renders world country
-          borders on top of the transparent canvas.
-        </p>
-        <ComponentPreview code={blankMapSource}>
-          <BlankMapExample />
-        </ComponentPreview>
-      </DocsSection>
-
-      <DocsSection title="Custom Styles">
-        <p>
-          Use the <DocsCode>styles</DocsCode> prop to provide custom map styles.
-          This example uses free vector tiles from{" "}
-          <TextLink href="https://openfreemap.org">OpenFreeMap</TextLink>, an
-          open-source project, the data comes from OpenStreetMap.
-        </p>
-        <ComponentPreview code={customStyleSource}>
-          <CustomStyleExample />
-        </ComponentPreview>
       </DocsSection>
     </DocsLayout>
   );

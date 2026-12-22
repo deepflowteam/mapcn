@@ -7,37 +7,14 @@ import {
 } from "../_components/docs";
 import { TextLink } from "@/components/text-link";
 import { CodeBlock } from "../_components/code-block";
+import { mapAnatomy } from "@/lib/map-anatomy";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "API Reference",
 };
 
-const anatomyCode = `<Map>
-  <MapMarker longitude={...} latitude={...}>
-    <MarkerContent>
-      <MarkerLabel />
-    </MarkerContent>
-    <MarkerPopup />
-    <MarkerTooltip />
-  </MapMarker>
-
-  <MapPopup longitude={...} latitude={...} />
-  <MapControls />
-
-  <MapRoute coordinates={...} progress={...}>
-    <RouteProgress />
-    <RouteMarker at="progress">
-      <MarkerContent />
-    </RouteMarker>
-  </MapRoute>
-
-  <MapArc data={...} />
-  <MapGeoJSON data={...} />
-  <MapClusterLayer data={...} />
-</Map>`;
-
-const useMapCode = `const { map, isLoaded } = useMap();`;
+const useMapCode = `const { map, isLoaded, resolvedTheme } = useMap();`;
 
 export default function ApiReferencePage() {
   return (
@@ -60,11 +37,8 @@ export default function ApiReferencePage() {
       </DocsNote>
 
       <DocsSection title="Component Anatomy">
-        <p>
-          All parts of the component that you can use and combine to build your
-          map.
-        </p>
-        <CodeBlock code={anatomyCode} showCopyButton={false} />
+        <p>Build your map from these parts.</p>
+        <CodeBlock code={mapAnatomy} language="text" showLineNumbers={false} />
       </DocsSection>
 
       {/* Map */}
@@ -145,8 +119,9 @@ export default function ApiReferencePage() {
       {/* useMap */}
       <DocsSection title="useMap">
         <p>
-          A hook that provides access to the MapLibre map instance and loading
-          state. Must be used within a <DocsCode>Map</DocsCode> component.
+          A hook that provides access to the MapLibre map instance, loading
+          state and theme. Must be used within a <DocsCode>Map</DocsCode>{" "}
+          component.
         </p>
         <CodeBlock code={useMapCode} language="tsx" showCopyButton={false} />
         <p>
@@ -154,8 +129,14 @@ export default function ApiReferencePage() {
           <TextLink href="https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/">
             MapLibre.Map
           </TextLink>
-          ) and <DocsCode>isLoaded</DocsCode> (boolean) tells you if the map is
-          loaded and ready to use.
+          ), <DocsCode>isLoaded</DocsCode> (boolean), which tells you if the map
+          is loaded and ready to use, and <DocsCode>resolvedTheme</DocsCode> (
+          <DocsCode>&quot;light&quot;</DocsCode> or{" "}
+          <DocsCode>&quot;dark&quot;</DocsCode>), the theme the map is using.
+        </p>
+        <p>
+          Paint colors can&apos;t read CSS variables, so use{" "}
+          <DocsCode>resolvedTheme</DocsCode> to pick a color for each theme.
         </p>
       </DocsSection>
 
@@ -313,15 +294,9 @@ export default function ApiReferencePage() {
           <TextLink href="https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/PopupOptions/">
             PopupOptions
           </TextLink>{" "}
-          from MapLibre GL (excluding <DocsCode>className</DocsCode> and{" "}
-          <DocsCode>closeButton</DocsCode>).
+          from MapLibre GL, plus the props below. Popups use your theme instead
+          of MapLibre&apos;s default styles.
         </p>
-        <DocsNote>
-          MapLibre&apos;s own <DocsCode>className</DocsCode> and{" "}
-          <DocsCode>closeButton</DocsCode> options are excluded to prevent style
-          conflicts. Use the component&apos;s props of the same name instead.
-          MapLibre&apos;s default popup styles are reset via CSS.
-        </DocsNote>
         <DocsPropTable
           props={[
             {
@@ -355,17 +330,10 @@ export default function ApiReferencePage() {
           <TextLink href="https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/PopupOptions/">
             PopupOptions
           </TextLink>{" "}
-          from MapLibre GL (excluding <DocsCode>className</DocsCode>,{" "}
-          <DocsCode>closeButton</DocsCode>, and{" "}
-          <DocsCode>closeOnClick</DocsCode> as tooltips auto-dismiss on hover
-          out).
+          from MapLibre GL (excluding <DocsCode>closeButton</DocsCode> and{" "}
+          <DocsCode>closeOnClick</DocsCode>). Tooltips use your theme instead of
+          MapLibre&apos;s default styles.
         </p>
-        <DocsNote>
-          MapLibre&apos;s own <DocsCode>className</DocsCode> and{" "}
-          <DocsCode>closeButton</DocsCode> options are excluded to prevent style
-          conflicts. Use the component&apos;s <DocsCode>className</DocsCode>{" "}
-          instead. MapLibre&apos;s default popup styles are reset via CSS.
-        </DocsNote>
         <DocsPropTable
           props={[
             {
@@ -421,15 +389,9 @@ export default function ApiReferencePage() {
           <TextLink href="https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/PopupOptions/">
             PopupOptions
           </TextLink>{" "}
-          from MapLibre GL (excluding <DocsCode>className</DocsCode> and{" "}
-          <DocsCode>closeButton</DocsCode>).
+          from MapLibre GL, plus the props below. Popups use your theme instead
+          of MapLibre&apos;s default styles.
         </p>
-        <DocsNote>
-          MapLibre&apos;s own <DocsCode>className</DocsCode> and{" "}
-          <DocsCode>closeButton</DocsCode> options are excluded to prevent style
-          conflicts. Use the component&apos;s props of the same name instead.
-          MapLibre&apos;s default popup styles are reset via CSS.
-        </DocsNote>
         <DocsPropTable
           props={[
             {
@@ -478,7 +440,7 @@ export default function ApiReferencePage() {
           <DocsCode>progress</DocsCode> marks how far along the route you are;
           add a <DocsCode>RouteProgress</DocsCode> child to draw that portion.
           Mark one route <DocsCode>active</DocsCode> to raise it above its
-          siblings with the <DocsCode>active*</DocsCode> styles.
+          siblings.
         </p>
         <DocsPropTable
           props={[
@@ -529,31 +491,7 @@ export default function ApiReferencePage() {
               type: "boolean",
               default: "false",
               description:
-                "Marks this route as the selected one: it moves above sibling routes and switches to the active* styles.",
-            },
-            {
-              name: "activeColor",
-              type: "string",
-              default: "color",
-              description: "Line color while active.",
-            },
-            {
-              name: "activeWidth",
-              type: "number",
-              default: "width",
-              description: "Line width while active.",
-            },
-            {
-              name: "activeOpacity",
-              type: "number",
-              default: "opacity",
-              description: "Line opacity while active.",
-            },
-            {
-              name: "activeDashArray",
-              type: "[number, number]",
-              default: "dashArray",
-              description: "Dash pattern while active.",
+                "Marks this route as the selected one, which moves it above sibling routes.",
             },
             {
               name: "beforeId",
@@ -839,6 +777,59 @@ export default function ApiReferencePage() {
               name: "beforeId",
               type: "string",
               description: "Insert the layers before this layer id.",
+            },
+          ]}
+        />
+      </DocsSection>
+
+      {/* MapDots */}
+      <DocsSection title="MapDots">
+        <p>
+          Fills GeoJSON polygons with evenly spaced dots, flat or on a globe
+          when <DocsCode>Map</DocsCode> has a globe{" "}
+          <DocsCode>projection</DocsCode> prop. Must be used inside{" "}
+          <DocsCode>Map</DocsCode>, typically with the{" "}
+          <DocsCode>blank</DocsCode> prop. Supports a generic type parameter for
+          typed feature properties:{" "}
+          <DocsCode>{"MapDots<MyProperties>"}</DocsCode>.
+        </p>
+        <DocsPropTable
+          props={[
+            {
+              name: "data",
+              type: "GeoJSON.FeatureCollection",
+              description:
+                "Polygon features to fill with dots. Each dot keeps its feature's properties.",
+            },
+            {
+              name: "id",
+              type: "string",
+              default: "auto",
+              description: "Id prefix for the underlying source/layer.",
+            },
+            {
+              name: "spacing",
+              type: "number",
+              default: "3",
+              description:
+                "Distance between dots in degrees, above 0. Lower is denser.",
+            },
+            {
+              name: "size",
+              type: "number",
+              default: "0.6",
+              description: "Dot diameter relative to the spacing, from 0 to 1.",
+            },
+            {
+              name: "paint",
+              type: "FillLayerSpecification['paint']",
+              description:
+                "Paint for the dots, merged over a theme-aware fill-color default. Values can be MapLibre expressions.",
+            },
+            {
+              name: "beforeId",
+              type: "string",
+              description: "Insert the dots before this layer id.",
             },
           ]}
         />
